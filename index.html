@@ -11,11 +11,11 @@
     src:url("fonts/zpix.woff2") format("woff2");
   }
   :root{
-    --bg:#181818; --hover:#222; --light:#444;
-    --fg:#fff; --dim:#aaa;
-    --accent:#6593dc; --deep:#00489d;
-    --gold:#ffd76e; --red:#e5484d; --green:#3ed598;
-    --shadow:drop-shadow(1px 1px 3px rgba(0,0,0,.53));
+    --bg:#eee; --hover:#ddd; --light:#999;
+    --fg:#000; --dim:#333;
+    --accent:#006fff; --deep:#00489d;
+    --gold:#b07d1e; --red:#d3455b; --green:#1f9d6b;
+    --shadow:drop-shadow(1px 1px 3px rgba(0,0,0,.27));
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
@@ -103,8 +103,8 @@
     background:var(--bg); border:1px solid var(--light);
     padding:6px 14px; font-size:12px; animation:fadein .2s ease; filter:var(--shadow);
   }
-  .toast.warn{border-color:var(--red); color:#ffb3b5;}
-  .toast.good{border-color:var(--green); color:#b9f2da;}
+  .toast.warn{border-color:var(--red); color:var(--red);}
+  .toast.good{border-color:var(--green); color:var(--green);}
   @keyframes fadein{from{opacity:0; transform:translateY(-6px);} to{opacity:1;}}
   .overlay{
     position:absolute; inset:0; display:flex; justify-content:center; align-items:center;
@@ -192,12 +192,12 @@
     <div class="modal">
       <h1>南开空运 NANKAI AIR</h1>
       <h2 style="color:var(--dim)">八里台校区 · 无人机物流调度 · Voxel 像素版</h2>
-      <p>📦 包裹的形状代表目的站点类型（圆形送圆形站……），无人机沿你的航线巡回装卸。包裹可在多条航线的<b style="color:#fff">共用站点中转接力</b>。</p>
-      <p>🛫 <b style="color:#fff">两种航线 + 随时延伸</b>：依次点站点后，<b style="color:#fff">再点起点 → 闭合环线</b>（绕圈），或 <b style="color:#fff">右键 → 开放线</b>（两端来回穿梭）。点击开放线的端点站可弹出菜单：<b style="color:#fff">延伸这条航线</b> 或 另建新线。点错单击最后一站撤销。</p>
-      <p>🎨 <b style="color:#fff">配色规则</b>：不同空域层用不同颜色；同一层的多条航线用同一颜色的<b style="color:#fff">不同深浅</b>区分。<b style="color:#ff8d90">同层航线之间不允许交叉</b>，不同层随便交叉（立交桥）。</p>
-      <p>🏙 <b style="color:#ff8d90">禁飞高楼</b>：二主楼、主楼不可横穿（红色斜纹区）。</p>
-      <p>📍 地图随时间<b style="color:#fff">随机生长</b>：开局只有随机 5 个站点，之后新站点陆续出现，逐渐铺满整个八里台校园（共 26 站）。</p>
-      <p>🏆 每送满 <b style="color:#fff">50 分</b>可自选奖励。站点爆仓（红色倒计时环 30 秒）任务即失败。</p>
+      <p>📦 包裹的形状代表目的站点类型（圆形送圆形站……），无人机沿你的航线巡回装卸。包裹可在多条航线的<b style="color:#000">共用站点中转接力</b>。</p>
+      <p>🛫 <b style="color:#000">两种航线 + 随时延伸</b>：依次点站点后，<b style="color:#000">再点起点 → 闭合环线</b>（绕圈），或 <b style="color:#000">右键 → 开放线</b>（两端来回穿梭）。点击开放线的端点站可弹出菜单：<b style="color:#000">延伸这条航线</b> 或 另建新线。点错单击最后一站撤销。</p>
+      <p>🎨 <b style="color:#000">配色规则</b>：不同空域层用不同颜色；同一层的多条航线用同一颜色的<b style="color:#000">不同深浅</b>区分。<b style="color:#d3455b">同层航线之间不允许交叉</b>，不同层随便交叉（立交桥）。</p>
+      <p>🏙 <b style="color:#d3455b">禁飞高楼</b>：二主楼、主楼不可横穿（红色斜纹区）。</p>
+      <p>📍 地图随时间<b style="color:#000">随机生长</b>：开局只有随机 5 个站点，之后新站点陆续出现，逐渐铺满整个八里台校园（共 26 站）。</p>
+      <p>🏆 每送满 <b style="color:#000">50 分</b>可自选奖励。站点爆仓（红色倒计时环 30 秒）任务即失败。</p>
       <button class="big" id="btnStart">开始值班</button>
       <p class="credit">UI 风格致敬 VoxelNKU · 像素南开（voxelnku.net） · 字体 Zpix 最像素</p>
     </div>
@@ -1047,16 +1047,32 @@ const bg = document.createElement("canvas");
 bg.width = W; bg.height = H;
 function renderBG(){
   const c = bg.getContext("2d");
-  c.fillStyle = "#161616";
+  // 亮色体素校园基底
+  c.fillStyle = "#e4e8d2";
   c.fillRect(0,0,W,H);
-  // 绿地块
-  c.fillStyle = "#1c2b1c";
-  [[260,380,180,110],[700,440,120,80],[1000,470,160,110],[180,560,220,140],
-   [1080,420,120,90],[520,600,150,90]].forEach(([x,y,w,h])=>{
+  // 体素微网格
+  c.strokeStyle = "rgba(70,90,45,.06)"; c.lineWidth = 1;
+  for(let x=0;x<=W;x+=16){ c.beginPath(); c.moveTo(x+.5,0); c.lineTo(x+.5,H); c.stroke(); }
+  for(let y=0;y<=H;y+=16){ c.beginPath(); c.moveTo(0,y+.5); c.lineTo(W,y+.5); c.stroke(); }
+  // 草坪/绿地（亮草绿 + 深草芯）
+  const lawns = [[260,380,180,110],[700,440,120,80],[1000,470,160,110],[180,560,220,140],
+   [1080,420,120,90],[520,600,150,90],[150,300,150,70],[860,80,240,90],[60,600,120,90]];
+  lawns.forEach(([x,y,w,h])=>{
+    c.fillStyle = "#c6dca0";
     c.beginPath(); c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2); c.fill();
+    c.fillStyle = "#b3cd8a";
+    c.beginPath(); c.ellipse(x+w/2+w*0.18,y+h/2+h*0.22,w/2.4,h/2.4,0,0,Math.PI*2); c.fill();
   });
-  // 道路：大中路斜贯东西（对应校区图主干道）
-  c.strokeStyle = "#2e2e2e"; c.lineCap = "round";
+  // 行道树（深绿双圆，压在路上前画好）
+  const trees = [[100,250],[140,290],[200,330],[520,395],[560,415],[640,455],[760,470],
+    [940,505],[1100,520],[760,200],[760,260],[920,350],[1060,300],[430,300],[640,180],
+    [180,600],[240,640],[560,620],[1120,480],[1180,430],[840,300],[500,530]];
+  trees.forEach(([x,y])=>{
+    c.fillStyle = "#8fb06a"; c.beginPath(); c.arc(x,y,5,0,Math.PI*2); c.fill();
+    c.fillStyle = "#6e8f4e"; c.beginPath(); c.arc(x+1.5,y+1.5,3.2,0,Math.PI*2); c.fill();
+  });
+  // 道路：大中路斜贯东西（对应校区图主干道）；先描边再铺路面
+  c.strokeStyle = "#bfb9a5"; c.lineCap = "round";
   const roads = [
     [60,215, 240,278, 12],[240,278, 450,370, 12],[450,370, 660,436, 12],
     [660,436, 900,482, 12],[900,482, 1280,510, 12],
@@ -1070,30 +1086,92 @@ function renderBG(){
     [620,640, 620,740, 8],
   ];
   for(const [x1,y1,x2,y2,w] of roads){
+    c.lineWidth = w+5;
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  }
+  c.strokeStyle = "#eae5d8";
+  for(const [x1,y1,x2,y2,w] of roads){
     c.lineWidth = w;
     c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
   }
-  // 马蹄湖（东侧，C 形湖）
-  c.strokeStyle = "#29434f"; c.lineWidth = 34; c.lineCap = "round";
+  // 大中路中心虚线
+  c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 2; c.setLineDash([12,10]);
+  c.beginPath(); c.moveTo(60,215); c.lineTo(1280,510); c.stroke();
+  c.setLineDash([]);
+  // 马蹄湖（东侧，C 形湖，三层亮色 + 湖心岛）
+  c.strokeStyle = "#5ea4cf"; c.lineWidth = 42; c.lineCap = "round";
   c.beginPath(); c.arc(1178,352,40, Math.PI*0.55, Math.PI*1.85); c.stroke();
-  c.strokeStyle = "#35596b"; c.lineWidth = 26;
+  c.strokeStyle = "#8ec9ea"; c.lineWidth = 32;
   c.beginPath(); c.arc(1178,352,40, Math.PI*0.55, Math.PI*1.85); c.stroke();
-  // 新开湖（马蹄湖西侧椭圆湖）
-  c.fillStyle = "#29434f";
+  c.strokeStyle = "#b8e0f4"; c.lineWidth = 16;
+  c.beginPath(); c.arc(1178,352,40, Math.PI*0.55, Math.PI*1.85); c.stroke();
+  c.fillStyle = "#c6dca0";
+  c.beginPath(); c.arc(1174,352,9,0,Math.PI*2); c.fill();
+  c.strokeStyle = "#9dbd77"; c.lineWidth = 1.5; c.stroke();
+  // 新开湖（马蹄湖西侧椭圆湖，三层亮色）
+  c.fillStyle = "#5ea4cf";
   c.beginPath(); c.ellipse(989,392,58,30,0,0,Math.PI*2); c.fill();
-  c.fillStyle = "#35596b";
+  c.fillStyle = "#8ec9ea";
   c.beginPath(); c.ellipse(989,392,50,23,0,0,Math.PI*2); c.fill();
-  c.fillStyle = "#6f93a8"; c.font = "12px Zpix, sans-serif"; c.textAlign = "center";
+  c.fillStyle = "#b8e0f4";
+  c.beginPath(); c.ellipse(989,392,40,15,0,0,Math.PI*2); c.fill();
+  c.fillStyle = "#2e6e94"; c.font = "12px Zpix, sans-serif"; c.textAlign = "center";
   c.fillText("马蹄湖", 1150, 395);
   c.fillText("新开湖", 989, 396);
+  // 体素建筑画法：深色南墙+东墙 → 浅色屋顶 → 细描边（2.5D）
+  const vbox = (x,y,w,h,roof,wall,d=5)=>{
+    c.fillStyle = wall; c.fillRect(x, y+d, w, h);
+    c.fillStyle = wall; c.fillRect(x+w, y+1, d, h-1);
+    c.fillStyle = roof; c.fillRect(x, y, w, h);
+    c.strokeStyle = "rgba(60,50,30,.28)"; c.lineWidth = 1;
+    c.strokeRect(x+.5, y+.5, w-1, h-1);
+  };
+  const HIST_R="#aeb9c6", HIST_W="#7e8fa0";   // 灰砖老楼（伯苓楼一脉）
+  const MOD_R ="#d9d3c4", MOD_W ="#a49c8a";   // 浅色现代教学楼
+  const HOT_R ="#e2b48f", HOT_W ="#b58a63";   // 食堂暖色
+  const DOR_R ="#dbc9a9", DOR_W ="#ab9877";   // 宿舍
+  // 教学楼群（站点自身带名牌，这里不再重复标注）
+  vbox(560,425,100,52,"#b7c6d3",HIST_W);   // 新图书馆
+  vbox(950,300,88,40,HIST_R,HIST_W);       // 图书馆（老）
+  vbox(480,395,80,38,HIST_R,HIST_W);       // 伯苓楼
+  vbox(505,495,80,36,HIST_R,HIST_W);       // 范孙楼
+  vbox(595,430,72,36,MOD_R,MOD_W);         // 化学楼
+  vbox(430,335,72,34,MOD_R,MOD_W);         // 数学学院
+  vbox(330,395,70,34,MOD_R,MOD_W);         // 经济学院
+  vbox(405,190,80,36,MOD_R,MOD_W);         // 学生活动中心
+  vbox(880,205,72,40,"#c9d4c0","#94a08c"); // 体育馆
+  vbox(990,230,66,36,"#c9d4c0","#94a08c"); // 体育中心
+  vbox(585,250,72,34,HOT_R,HOT_W);         // 二食堂
+  vbox(706,283,68,32,HOT_R,HOT_W);         // 三食堂
+  // 运动场：红色环形跑道
+  c.strokeStyle = "#d97f6d"; c.lineWidth = 9;
+  c.beginPath(); c.ellipse(385,325,62,24,0,0,Math.PI*2); c.stroke();
+  c.fillStyle = "#c6dca0";
+  c.beginPath(); c.ellipse(385,325,44,14,0,0,Math.PI*2); c.fill();
   // 宿舍区群（顶部）
-  c.fillStyle = "#2c2c2c";
   for(let i=0;i<6;i++) for(let j=0;j<2;j++)
-    c.fillRect(560+i*52, 230+j*26, 38, 14);
+    vbox(560+i*52, 230+j*26, 38, 14, DOR_R, DOR_W, 3);
   // 西区学生公寓群
-  for(let i=0;i<4;i++) c.fillRect(255+i*42, 110+ (i%2)*24, 30, 14);
+  for(let i=0;i<4;i++) vbox(255+i*42, 110+(i%2)*24, 30, 14, DOR_R, DOR_W, 3);
+  // 西南村（西南角生活区）
+  for(let i=0;i<3;i++) for(let j=0;j<2;j++)
+    vbox(408+i*34, 528+j*26, 24, 16, DOR_R, DOR_W, 3);
+  // 地标标注（只标无站建筑）
+  c.fillStyle = "#7a7466"; c.font = "11px Zpix, sans-serif"; c.textAlign = "center";
+  c.fillText("宿舍区", 690, 222);
+  c.fillText("西南村", 466, 602);
+  vbox(690,505,64,34,HIST_R,HIST_W);       // 大礼堂
+  c.fillStyle = "#7a7466"; c.fillText("大礼堂", 722, 548);
+  // 周恩来纪念碑
+  vbox(820,616,34,22,"#c6dca0","#9fb98a",3);
+  c.fillStyle = "#8f9aa6"; c.fillRect(833,620,7,13);
+  c.fillStyle = "#7a7466"; c.font = "10px Zpix, sans-serif";
+  c.fillText("周恩来纪念碑", 838, 610);
+  // 校门（红顶门柱）
+  vbox(48,206,10,14,"#c96a5c","#8a3f36",3); vbox(72,206,10,14,"#c96a5c","#8a3f36",3);
+  vbox(890,694,10,14,"#c96a5c","#8a3f36",3); vbox(914,694,10,14,"#c96a5c","#8a3f36",3);
   // 校门标注
-  c.fillStyle = "#7d7d7d"; c.font = "11px Zpix, sans-serif";
+  c.fillStyle = "#8a8272"; c.font = "11px Zpix, sans-serif";
   c.fillText("▲ 西门", 60, 198);
   c.fillText("南门 ▲", 902, 700);
   c.fillText("卫津路", 28, 420);
@@ -1101,14 +1179,14 @@ function renderBG(){
   // 大中路名
   c.save();
   c.translate(430,352); c.rotate(0.42);
-  c.fillStyle = "#565656"; c.font = "13px Zpix, sans-serif";
+  c.fillStyle = "#8a8272"; c.font = "13px Zpix, sans-serif";
   c.fillText("大 中 路", 0, -14);
   c.restore();
   // 指北针
-  c.strokeStyle = "#565656"; c.lineWidth = 2;
+  c.strokeStyle = "#8a8272"; c.lineWidth = 2;
   c.beginPath(); c.moveTo(70,80); c.lineTo(70,50); c.stroke();
   c.beginPath(); c.moveTo(70,50); c.lineTo(64,62); c.lineTo(76,62); c.closePath();
-  c.fillStyle = "#565656"; c.fill();
+  c.fillStyle = "#8a8272"; c.fill();
   c.fillText("N", 70, 96);
 }
 
@@ -1153,15 +1231,15 @@ function render(){
   for(const r of NOFLY){
     ctx.save();
     ctx.beginPath(); ctx.rect(r.x,r.y,r.w,r.h); ctx.clip();
-    ctx.fillStyle = "#26161c"; ctx.fillRect(r.x,r.y,r.w,r.h);
-    ctx.strokeStyle = "rgba(229,72,77,.35)"; ctx.lineWidth = 1.5;
+    ctx.fillStyle = "#f6e7e4"; ctx.fillRect(r.x,r.y,r.w,r.h);
+    ctx.strokeStyle = "rgba(211,69,91,.32)"; ctx.lineWidth = 1.5;
     for(let x=r.x-r.h; x<r.x+r.w; x+=9){
       ctx.beginPath(); ctx.moveTo(x, r.y+r.h); ctx.lineTo(x+r.h, r.y); ctx.stroke();
     }
     ctx.restore();
-    ctx.strokeStyle = "#e5484d"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "#d3455b"; ctx.lineWidth = 2;
     ctx.strokeRect(r.x,r.y,r.w,r.h);
-    ctx.fillStyle = "#ff8d90"; ctx.font = "bold 11px Zpix, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "#d3455b"; ctx.font = "bold 11px Zpix, sans-serif"; ctx.textAlign = "center";
     ctx.fillText("🚫 "+r.name, r.x+r.w/2, r.y-6);
   }
 
@@ -1279,7 +1357,7 @@ function render(){
       }
       // 载货
       for(let i=0;i<d.cargo.length;i++){
-        drawShape(p.x-(d.cargo.length-1)*3+i*6, p.y-d.spec.r-8, 3.2, d.cargo[i], "#e8eef7", null);
+        drawShape(p.x-(d.cargo.length-1)*3+i*6, p.y-d.spec.r-8, 3.2, d.cargo[i], "#ffffff", "#8a94a6", 1);
       }
     }
   }
@@ -1296,20 +1374,20 @@ function render(){
       ctx.arc(st.x, st.y, 21, -Math.PI/2, -Math.PI/2 + f*Math.PI*2);
       ctx.stroke();
     }
-    drawShape(st.x, st.y, 12, st.type, "#f0f0f0", onRoute ? "#565656" : "#999999", 2.5);
+    drawShape(st.x, st.y, 12, st.type, "#ffffff", onRoute ? "#4a4a4a" : "#a8a294", 2.5);
     if(hoverSt === st){
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#3a3a3a"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(st.x, st.y, 18, 0, Math.PI*2); ctx.stroke();
     }
     // 未接入任何航线的站点：灰色脉冲警示
     if(!onRoute){
       const pulse2 = 0.4+0.6*Math.sin(S.time*4 + st.x);
-      ctx.strokeStyle = "#6b6b6b"; ctx.globalAlpha = 0.35+0.5*pulse2;
+      ctx.strokeStyle = "#c96a60"; ctx.globalAlpha = 0.35+0.5*pulse2;
       ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
       ctx.beginPath(); ctx.arc(st.x, st.y, 19, 0, Math.PI*2); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha = 1;
       if(st.q.length > 0){
-        ctx.fillStyle = "#aaaaaa"; ctx.font = "10px Zpix, sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#c04a52"; ctx.font = "10px Zpix, sans-serif"; ctx.textAlign = "center";
         ctx.fillText("未接入航线", st.x, st.y-26);
       }
     }
@@ -1317,21 +1395,21 @@ function render(){
     const n = st.q.length;
     for(let i=0;i<Math.min(n, 16);i++){
       const row = Math.floor(i/4), colI = i%4;
-      drawShape(st.x+18+colI*10, st.y-8+row*10, 3.8, st.q[i], "#cfd9e8", null);
+      drawShape(st.x+18+colI*10, st.y-8+row*10, 3.8, st.q[i], "#ffffff", "#b0a996", 1);
     }
     if(n >= cap){
-      ctx.fillStyle = "#ff4d55"; ctx.font = "bold 10px Zpix, sans-serif"; ctx.textAlign = "left";
+      ctx.fillStyle = "#d3455b"; ctx.font = "bold 10px Zpix, sans-serif"; ctx.textAlign = "left";
       ctx.fillText("爆仓!", st.x+18, st.y+24);
     }
     // 储货吊舱
     for(let i=0;i<st.pods;i++){
       ctx.fillStyle = "#3ed598";
       ctx.fillRect(st.x-8-i*14, st.y+16, 11, 9);
-      ctx.strokeStyle = "#0a1f16"; ctx.lineWidth = 1;
+      ctx.strokeStyle = "#1f7a52"; ctx.lineWidth = 1;
       ctx.strokeRect(st.x-8-i*14, st.y+16, 11, 9);
     }
     // 名称
-    ctx.fillStyle = "#9fb2cc"; ctx.font = "12px Zpix, sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "#5c5648"; ctx.font = "12px Zpix, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(st.name, st.x, st.y+38);
   }
 
