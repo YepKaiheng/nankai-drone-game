@@ -5,96 +5,144 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>南开空运 · 八里台无人机调度</title>
 <style>
+  /* ==== Voxel 像素风 · 设计语言参考 VoxelNKU（像素南开） ==== */
+  @font-face{
+    font-family:"Zpix"; font-style:normal; font-display:swap; font-weight:100 900;
+    src:url("fonts/zpix.woff2") format("woff2");
+  }
   :root{
-    --bg:#0b1220; --panel:#121b2c; --panel2:#182338; --line:#2a3a55;
-    --text:#dbe6f5; --dim:#8fa3c0; --accent:#4da3ff;
+    --bg:#181818; --hover:#222; --light:#444;
+    --fg:#fff; --dim:#aaa;
+    --accent:#6593dc; --deep:#00489d;
+    --gold:#ffd76e; --red:#e5484d; --green:#3ed598;
+    --shadow:drop-shadow(1px 1px 3px rgba(0,0,0,.53));
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
-    background:var(--bg); color:var(--text);
-    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--fg);
+    font-family:"Zpix","SimHei","Microsoft YaHei",monospace;
+    font-size:12px; line-height:1.7;
     display:flex; justify-content:center; align-items:flex-start;
     min-height:100vh; padding:12px;
   }
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--light); border:solid var(--bg) 1px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--dim);}
   #wrap{position:relative; width:min(1280px,100%);}
   canvas{
-    display:block; width:100%; height:auto; border-radius:10px;
-    background:#0d1626; box-shadow:0 6px 30px rgba(0,0,0,.5);
+    display:block; width:100%; height:auto;
+    background:var(--bg); filter:var(--shadow);
     cursor:crosshair;
   }
   .panel{
-    position:absolute; background:rgba(18,27,44,.92); border:1px solid var(--line);
-    border-radius:10px; padding:10px 12px; backdrop-filter:blur(4px);
+    position:absolute; background:var(--bg); color:var(--fg);
+    border:1px solid var(--light); padding:8px;
+    filter:var(--shadow);
   }
-  #topbar{top:12px; left:12px; right:12px; display:flex; gap:16px; align-items:center; font-size:13px;}
-  #topbar b{color:#fff;}
-  #topbar .spacer{flex:1;}
-  #topbar button, #side button, .modal button{
-    background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:6px; padding:4px 10px; cursor:pointer; font-size:13px; font-family:inherit;
+  /* —— 顶栏：分段控制条（1px 分隔线，仿 VoxelNKU control-bar） —— */
+  #topbar{top:12px; left:12px; right:12px; display:flex; align-items:stretch; padding:0; font-size:12px;}
+  #topbar > span{display:flex; align-items:center; padding:5px 12px; white-space:nowrap;}
+  #topbar > span + span{border-left:1px solid var(--light);}
+  #topbar b{color:var(--gold);}
+  #topbar .spacer{flex:1; padding:0;}
+  #topbar button{
+    background:var(--bg); color:var(--fg); border:none;
+    padding:5px 12px; cursor:pointer; font-size:12px; font-family:inherit;
   }
-  #topbar button:hover, #side button:hover, .modal button:hover{border-color:var(--accent);}
-  #side{
-    bottom:12px; left:12px; width:280px; font-size:12.5px; line-height:1.65;
+  #topbar button + button{border-left:1px solid var(--light);}
+  #topbar button:hover{background:var(--hover);}
+  #topbar button:active{background:var(--dim); color:var(--bg);}
+  #side button, .modal button{
+    background:var(--bg); color:var(--fg); border:1px solid var(--light);
+    padding:5px 12px; cursor:pointer; font-size:12px; font-family:inherit; border-radius:0;
   }
-  #side .layers{display:flex; gap:6px; margin:6px 0;}
-  #side .layers button{flex:1; padding:5px 0; font-weight:600;}
-  #side .layers button.active{color:#04101f !important;}
+  #side button:hover, .modal button:hover{background:var(--hover);}
+  #side button:active, .modal button:active{background:var(--dim); color:var(--bg);}
+  /* —— 描边分组框：2px 边框 + 悬浮组标题 —— */
+  .group{position:relative; border:2px solid var(--light); margin:10px; padding:8px 10px;}
+  .group > .gtitle{
+    position:absolute; top:-9px; right:10px;
+    background:var(--bg); color:var(--dim); padding:0 6px; font-size:11px;
+  }
+  /* —— 侧栏 —— */
+  #side{bottom:12px; left:12px; width:300px; font-size:12px; line-height:1.75; padding:6px;}
+  #side .layers{display:flex; margin:6px 0 4px; border:1px solid var(--light);}
+  #side .layers button{
+    flex:1; border:none; border-left:1px solid var(--light);
+    padding:6px 0; font-weight:400; border-radius:0;
+  }
+  #side .layers button:first-child{border-left:none;}
+  #side .layers button.active{background:var(--deep); color:#fff;}
+  #side .layers button.active:hover{background:var(--deep);}
   #side .layers button.locked{opacity:.35; cursor:not-allowed;}
   #side .hint{color:var(--dim);}
+  #side .hint b{color:var(--fg); font-weight:400;}
   #pendingHint{
     position:absolute; top:64px; left:50%; transform:translateX(-50%);
-    background:rgba(255,179,71,.15); border:1px solid #ffb347; color:#ffd9a3;
-    padding:6px 16px; border-radius:8px; font-size:13px; display:none; z-index:5;
+    background:var(--bg); border:1px solid var(--gold); color:var(--gold);
+    padding:6px 16px; font-size:12px; display:none; z-index:5; filter:var(--shadow);
   }
   #choiceMenu{
-    position:absolute; z-index:6; display:flex; flex-direction:column; gap:4px;
-    background:rgba(18,27,44,.96); border:1px solid var(--accent); border-radius:8px; padding:6px;
-    box-shadow:0 6px 24px rgba(0,0,0,.5);
+    position:absolute; z-index:6; display:flex; flex-direction:column;
+    background:var(--bg); border:1px solid var(--light); padding:0;
+    filter:var(--shadow);
   }
   #choiceMenu button{
-    background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:6px; padding:7px 12px; cursor:pointer; font-size:13px; font-family:inherit;
-    text-align:left; min-width:180px;
+    background:var(--bg); color:var(--fg); border:none; border-bottom:1px solid var(--light);
+    padding:8px 14px; cursor:pointer; font-size:12px; font-family:inherit;
+    text-align:left; min-width:200px; border-radius:0;
   }
-  #choiceMenu button:hover{border-color:var(--accent);}
+  #choiceMenu button:last-child{border-bottom:none;}
+  #choiceMenu button:hover{background:var(--hover);}
   #toastBox{
     position:absolute; top:100px; left:50%; transform:translateX(-50%);
     display:flex; flex-direction:column; gap:6px; align-items:center; pointer-events:none;
   }
   .toast{
-    background:rgba(30,42,66,.95); border:1px solid var(--line); border-radius:8px;
-    padding:6px 14px; font-size:13px; animation:fadein .2s ease;
+    background:var(--bg); border:1px solid var(--light);
+    padding:6px 14px; font-size:12px; animation:fadein .2s ease; filter:var(--shadow);
   }
-  .toast.warn{border-color:#e5484d; color:#ffb3b5;}
-  .toast.good{border-color:#3ed598; color:#b9f2da;}
+  .toast.warn{border-color:var(--red); color:#ffb3b5;}
+  .toast.good{border-color:var(--green); color:#b9f2da;}
   @keyframes fadein{from{opacity:0; transform:translateY(-6px);} to{opacity:1;}}
   .overlay{
     position:absolute; inset:0; display:flex; justify-content:center; align-items:center;
-    background:rgba(5,9,18,.82); border-radius:10px; z-index:10;
+    background:rgba(0,0,0,.78); z-index:10;
   }
   .modal{
-    background:var(--panel); border:1px solid var(--line); border-radius:14px;
-    padding:26px 32px; max-width:680px; text-align:center; box-shadow:0 10px 60px rgba(0,0,0,.6);
+    background:var(--bg); border:2px solid var(--light);
+    padding:24px 30px; max-width:680px; text-align:center; filter:var(--shadow);
   }
-  .modal h1{font-size:26px; margin-bottom:6px; letter-spacing:2px;}
-  .modal h2{font-size:20px; margin-bottom:14px;}
-  .modal p{color:var(--dim); font-size:13.5px; line-height:1.9; text-align:left; margin:8px 0;}
-  .modal .choices{display:flex; flex-direction:column; gap:8px; margin:16px 0 4px;}
+  .modal h1{
+    font-size:24px; letter-spacing:6px; position:relative;
+    padding-bottom:12px; margin-bottom:4px; text-align:center;
+  }
+  .modal h1:after{
+    position:absolute; left:12%; bottom:0; content:"";
+    width:76%; height:2px; background:var(--light);
+  }
+  .modal h2{font-size:12px; margin-bottom:16px; letter-spacing:1px;}
+  .modal p{color:var(--dim); font-size:12px; line-height:2.1; text-align:left; margin:10px 0;}
+  .modal .choices{display:flex; flex-direction:column; margin:16px 0 4px; border:1px solid var(--light);}
   .modal .choices button{
-    text-align:left; padding:10px 14px; font-size:14px; border-radius:8px;
+    text-align:left; padding:10px 14px; font-size:12px;
+    border:none; border-bottom:1px solid var(--light); border-radius:0;
   }
+  .modal .choices button:last-child{border-bottom:none;}
   .modal .big{
-    font-size:16px; padding:10px 28px; background:var(--accent); color:#04101f;
-    border:none; font-weight:600; margin-top:14px;
+    font-size:14px; padding:10px 30px; background:var(--deep); color:#fff;
+    border:none; margin-top:16px; letter-spacing:3px; border-radius:0;
   }
+  .modal .big:hover{background:var(--accent); color:var(--bg);}
+  .credit{margin-top:14px; font-size:10px; color:var(--dim); letter-spacing:0;}
   .hidden{display:none !important;}
   .kbd{
-    display:inline-block; background:var(--panel2); border:1px solid var(--line);
-    border-radius:4px; padding:0 6px; font-size:12px; color:var(--text);
+    display:inline-block; background:var(--light); border-radius:0;
+    padding:0 5px; font-size:11px; color:var(--fg);
   }
-  #statGrid{display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; margin:14px 0; text-align:left; font-size:14px;}
-  #statGrid b{color:#ffd76e; font-size:18px;}
+  #statGrid{display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; margin:14px 0; text-align:left; font-size:12px;}
+  #statGrid b{color:var(--gold); font-size:18px;}
 </style>
 </head>
 <body>
@@ -120,24 +168,30 @@
   <div id="toastBox"></div>
 
   <div id="side" class="panel">
-    <div>空域层（画航线前选择）</div>
-    <div class="layers" id="layerBtns"></div>
-    <div id="drawStatus" style="color:#ffd76e; margin:4px 0; line-height:1.5;"></div>
-    <div class="hint">
-      <b style="color:#dbe6f5">连线三步走</b>：① 点一个站点当起点 → ② 依次点后续站点（绿虚线=可连，红虚线=撞禁飞/同层交叉）→ ③ 再点起点<b>闭合环线</b>，或<b>右键</b>完成开放线（无人机来回穿梭）<br>
-      <b style="color:#dbe6f5">中途加站</b>：按住任意航线的某一段<b>拖向站点</b>松手即可插入<br>
-      <b style="color:#dbe6f5">延伸航线</b>：点击开放线端点站 → 选"延伸"<br>
-      单击最后一站可撤销 · <span class="kbd">Backspace</span> 同效<br>
-      右键：完成开放线 / 取消绘制 / 删除航线 / 取消放置<br>
-      <span class="kbd">1</span>~<span class="kbd">5</span> 切换空域层 ·
-      <span class="kbd">空格</span> 暂停 · <span class="kbd">F</span> 加速
+    <div class="group">
+      <span class="gtitle">空域调度</span>
+      <div>画航线前先选空域层</div>
+      <div class="layers" id="layerBtns"></div>
+      <div id="drawStatus" style="color:var(--gold); margin:4px 0; line-height:1.5;"></div>
+    </div>
+    <div class="group">
+      <span class="gtitle">操作指南</span>
+      <div class="hint">
+        <b>连线三步走</b>：① 点一个站点当起点 → ② 依次点后续站点（绿虚线=可连，红虚线=撞禁飞/同层交叉）→ ③ 再点起点<b>闭合环线</b>，或<b>右键</b>完成开放线（无人机来回穿梭）<br>
+        <b>中途加站</b>：按住任意航线的某一段<b>拖向站点</b>松手即可插入<br>
+        <b>延伸航线</b>：点击开放线端点站 → 选"延伸"<br>
+        单击最后一站可撤销 · <span class="kbd">Backspace</span> 同效<br>
+        右键：完成开放线 / 取消绘制 / 删除航线 / 取消放置<br>
+        <span class="kbd">1</span>~<span class="kbd">5</span> 切换空域层 ·
+        <span class="kbd">空格</span> 暂停 · <span class="kbd">F</span> 加速
+      </div>
     </div>
   </div>
 
   <div id="intro" class="overlay">
     <div class="modal">
       <h1>南开空运 NANKAI AIR</h1>
-      <h2 style="color:var(--dim)">八里台校区 · 无人机物流调度 v4</h2>
+      <h2 style="color:var(--dim)">八里台校区 · 无人机物流调度 · Voxel 像素版</h2>
       <p>📦 包裹的形状代表目的站点类型（圆形送圆形站……），无人机沿你的航线巡回装卸。包裹可在多条航线的<b style="color:#fff">共用站点中转接力</b>。</p>
       <p>🛫 <b style="color:#fff">两种航线 + 随时延伸</b>：依次点站点后，<b style="color:#fff">再点起点 → 闭合环线</b>（绕圈），或 <b style="color:#fff">右键 → 开放线</b>（两端来回穿梭）。点击开放线的端点站可弹出菜单：<b style="color:#fff">延伸这条航线</b> 或 另建新线。点错单击最后一站撤销。</p>
       <p>🎨 <b style="color:#fff">配色规则</b>：不同空域层用不同颜色；同一层的多条航线用同一颜色的<b style="color:#fff">不同深浅</b>区分。<b style="color:#ff8d90">同层航线之间不允许交叉</b>，不同层随便交叉（立交桥）。</p>
@@ -145,6 +199,7 @@
       <p>📍 地图随时间<b style="color:#fff">随机生长</b>：开局只有随机 5 个站点，之后新站点陆续出现，逐渐铺满整个八里台校园（共 26 站）。</p>
       <p>🏆 每送满 <b style="color:#fff">50 分</b>可自选奖励。站点爆仓（红色倒计时环 30 秒）任务即失败。</p>
       <button class="big" id="btnStart">开始值班</button>
+      <p class="credit">UI 风格致敬 VoxelNKU · 像素南开（voxelnku.net） · 字体 Zpix 最像素</p>
     </div>
   </div>
 
@@ -913,8 +968,8 @@ function setLayer(l){
     const on = li===l;
     b.classList.toggle("active", on);
     b.style.borderColor = LAYERS[li].color;
-    b.style.color = on ? "#04101f" : LAYERS[li].color;
-    b.style.background = on ? LAYERS[li].color : "var(--panel2)";
+    b.style.color = on ? "#181818" : LAYERS[li].color;
+    b.style.background = on ? LAYERS[li].color : "var(--bg)";
   });
   if(drawing) drawing.layer = l;
 }
@@ -990,18 +1045,18 @@ document.getElementById("btnStart").addEventListener("click", ()=>{
 // ======================= 背景（离屏渲染，按校区图布局） =======================
 const bg = document.createElement("canvas");
 bg.width = W; bg.height = H;
-(function renderBG(){
+function renderBG(){
   const c = bg.getContext("2d");
-  c.fillStyle = "#0d1626";
+  c.fillStyle = "#161616";
   c.fillRect(0,0,W,H);
   // 绿地块
-  c.fillStyle = "#10241a";
+  c.fillStyle = "#1c2b1c";
   [[260,380,180,110],[700,440,120,80],[1000,470,160,110],[180,560,220,140],
    [1080,420,120,90],[520,600,150,90]].forEach(([x,y,w,h])=>{
     c.beginPath(); c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2); c.fill();
   });
   // 道路：大中路斜贯东西（对应校区图主干道）
-  c.strokeStyle = "#22304a"; c.lineCap = "round";
+  c.strokeStyle = "#2e2e2e"; c.lineCap = "round";
   const roads = [
     [60,215, 240,278, 12],[240,278, 450,370, 12],[450,370, 660,436, 12],
     [660,436, 900,482, 12],[900,482, 1280,510, 12],
@@ -1019,26 +1074,26 @@ bg.width = W; bg.height = H;
     c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
   }
   // 马蹄湖（东侧，C 形湖）
-  c.strokeStyle = "#17455c"; c.lineWidth = 34; c.lineCap = "round";
+  c.strokeStyle = "#29434f"; c.lineWidth = 34; c.lineCap = "round";
   c.beginPath(); c.arc(1178,352,40, Math.PI*0.55, Math.PI*1.85); c.stroke();
-  c.strokeStyle = "#1c5a78"; c.lineWidth = 26;
+  c.strokeStyle = "#35596b"; c.lineWidth = 26;
   c.beginPath(); c.arc(1178,352,40, Math.PI*0.55, Math.PI*1.85); c.stroke();
   // 新开湖（马蹄湖西侧椭圆湖）
-  c.fillStyle = "#17455c";
+  c.fillStyle = "#29434f";
   c.beginPath(); c.ellipse(989,392,58,30,0,0,Math.PI*2); c.fill();
-  c.fillStyle = "#1c5a78";
+  c.fillStyle = "#35596b";
   c.beginPath(); c.ellipse(989,392,50,23,0,0,Math.PI*2); c.fill();
-  c.fillStyle = "#3f7ea0"; c.font = "12px sans-serif"; c.textAlign = "center";
+  c.fillStyle = "#6f93a8"; c.font = "12px Zpix, sans-serif"; c.textAlign = "center";
   c.fillText("马蹄湖", 1150, 395);
   c.fillText("新开湖", 989, 396);
   // 宿舍区群（顶部）
-  c.fillStyle = "#1a2740";
+  c.fillStyle = "#2c2c2c";
   for(let i=0;i<6;i++) for(let j=0;j<2;j++)
     c.fillRect(560+i*52, 230+j*26, 38, 14);
   // 西区学生公寓群
   for(let i=0;i<4;i++) c.fillRect(255+i*42, 110+ (i%2)*24, 30, 14);
   // 校门标注
-  c.fillStyle = "#57708f"; c.font = "11px sans-serif";
+  c.fillStyle = "#7d7d7d"; c.font = "11px Zpix, sans-serif";
   c.fillText("▲ 西门", 60, 198);
   c.fillText("南门 ▲", 902, 700);
   c.fillText("卫津路", 28, 420);
@@ -1046,16 +1101,20 @@ bg.width = W; bg.height = H;
   // 大中路名
   c.save();
   c.translate(430,352); c.rotate(0.42);
-  c.fillStyle = "#3a4d6d"; c.font = "13px sans-serif";
+  c.fillStyle = "#565656"; c.font = "13px Zpix, sans-serif";
   c.fillText("大 中 路", 0, -14);
   c.restore();
   // 指北针
-  c.strokeStyle = "#3a4d6d"; c.lineWidth = 2;
+  c.strokeStyle = "#565656"; c.lineWidth = 2;
   c.beginPath(); c.moveTo(70,80); c.lineTo(70,50); c.stroke();
   c.beginPath(); c.moveTo(70,50); c.lineTo(64,62); c.lineTo(76,62); c.closePath();
-  c.fillStyle = "#3a4d6d"; c.fill();
+  c.fillStyle = "#565656"; c.fill();
   c.fillText("N", 70, 96);
-})();
+}
+
+renderBG();
+// 像素字体加载完成后重绘背景，让地图文字也用 Zpix
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>renderBG());
 
 // ======================= 绘制 =======================
 function drawShape(x,y,r,t,fill,stroke,lw){
@@ -1102,7 +1161,7 @@ function render(){
     ctx.restore();
     ctx.strokeStyle = "#e5484d"; ctx.lineWidth = 2;
     ctx.strokeRect(r.x,r.y,r.w,r.h);
-    ctx.fillStyle = "#ff8d90"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "#ff8d90"; ctx.font = "bold 11px Zpix, sans-serif"; ctx.textAlign = "center";
     ctx.fillText("🚫 "+r.name, r.x+r.w/2, r.y-6);
   }
 
@@ -1178,11 +1237,11 @@ function render(){
       ctx.setLineDash([]); ctx.globalAlpha = 1;
     }
     // 已选站点序号徽章
-    ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+    ctx.font = "bold 10px Zpix, sans-serif"; ctx.textAlign = "center";
     ds.forEach((p,i)=>{
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.arc(p.x-14, p.y-16, 8, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = "#04101f";
+      ctx.fillStyle = "#181818";
       ctx.fillText(String(i+1), p.x-14, p.y-13);
     });
     // 起点脉冲环 + 状态文字
@@ -1237,7 +1296,7 @@ function render(){
       ctx.arc(st.x, st.y, 21, -Math.PI/2, -Math.PI/2 + f*Math.PI*2);
       ctx.stroke();
     }
-    drawShape(st.x, st.y, 12, st.type, "#e9f0fa", onRoute ? "#3a4d6d" : "#8090a8", 2.5);
+    drawShape(st.x, st.y, 12, st.type, "#f0f0f0", onRoute ? "#565656" : "#999999", 2.5);
     if(hoverSt === st){
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(st.x, st.y, 18, 0, Math.PI*2); ctx.stroke();
@@ -1245,12 +1304,12 @@ function render(){
     // 未接入任何航线的站点：灰色脉冲警示
     if(!onRoute){
       const pulse2 = 0.4+0.6*Math.sin(S.time*4 + st.x);
-      ctx.strokeStyle = "#5a6b85"; ctx.globalAlpha = 0.35+0.5*pulse2;
+      ctx.strokeStyle = "#6b6b6b"; ctx.globalAlpha = 0.35+0.5*pulse2;
       ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
       ctx.beginPath(); ctx.arc(st.x, st.y, 19, 0, Math.PI*2); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha = 1;
       if(st.q.length > 0){
-        ctx.fillStyle = "#8fa3c0"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#aaaaaa"; ctx.font = "10px Zpix, sans-serif"; ctx.textAlign = "center";
         ctx.fillText("未接入航线", st.x, st.y-26);
       }
     }
@@ -1261,7 +1320,7 @@ function render(){
       drawShape(st.x+18+colI*10, st.y-8+row*10, 3.8, st.q[i], "#cfd9e8", null);
     }
     if(n >= cap){
-      ctx.fillStyle = "#ff4d55"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "left";
+      ctx.fillStyle = "#ff4d55"; ctx.font = "bold 10px Zpix, sans-serif"; ctx.textAlign = "left";
       ctx.fillText("爆仓!", st.x+18, st.y+24);
     }
     // 储货吊舱
@@ -1272,7 +1331,7 @@ function render(){
       ctx.strokeRect(st.x-8-i*14, st.y+16, 11, 9);
     }
     // 名称
-    ctx.fillStyle = "#9fb2cc"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "#9fb2cc"; ctx.font = "12px Zpix, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(st.name, st.x, st.y+38);
   }
 
@@ -1288,7 +1347,7 @@ function render(){
   if(S.paused && S.phase === "run"){
     ctx.fillStyle = "rgba(8,13,25,.55)";
     ctx.fillRect(0,0,W,H);
-    ctx.fillStyle = "#fff"; ctx.font = "bold 34px sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "#fff"; ctx.font = "bold 34px Zpix, sans-serif"; ctx.textAlign = "center";
     ctx.fillText("已暂停 · 空格继续", W/2, H/2);
   }
 }
