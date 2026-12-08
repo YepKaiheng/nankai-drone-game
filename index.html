@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南开空运 · 八里台无人机调度</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#121b2c; --panel2:#182338; --line:#2a3a55;
+    --text:#dbe6f5; --dim:#8fa3c0; --accent:#4da3ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex; justify-content:center; align-items:flex-start;
+    min-height:100vh; padding:12px;
+  }
+  #wrap{position:relative; width:min(1280px,100%);}
+  canvas{
+    display:block; width:100%; height:auto; border-radius:10px;
+    background:#0d1626; box-shadow:0 6px 30px rgba(0,0,0,.5);
+    cursor:crosshair;
+  }
+  .panel{
+    position:absolute; background:rgba(18,27,44,.92); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; backdrop-filter:blur(4px);
+  }
+  #topbar{top:12px; left:12px; right:12px; display:flex; gap:16px; align-items:center; font-size:13px;}
+  #topbar b{color:#fff;}
+  #topbar .spacer{flex:1;}
+  #topbar button, #side button, .modal button{
+    background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:6px; padding:4px 10px; cursor:pointer; font-size:13px; font-family:inherit;
+  }
+  #topbar button:hover, #side button:hover, .modal button:hover{border-color:var(--accent);}
+  #side{
+    bottom:12px; left:12px; width:280px; font-size:12.5px; line-height:1.65;
+  }
+  #side .layers{display:flex; gap:6px; margin:6px 0;}
+  #side .layers button{flex:1; padding:5px 0; font-weight:600;}
+  #side .layers button.active{color:#04101f !important;}
+  #side .layers button.locked{opacity:.35; cursor:not-allowed;}
+  #side .hint{color:var(--dim);}
+  #pendingHint{
+    position:absolute; top:64px; left:50%; transform:translateX(-50%);
+    background:rgba(255,179,71,.15); border:1px solid #ffb347; color:#ffd9a3;
+    padding:6px 16px; border-radius:8px; font-size:13px; display:none; z-index:5;
+  }
+  #choiceMenu{
+    position:absolute; z-index:6; display:flex; flex-direction:column; gap:4px;
+    background:rgba(18,27,44,.96); border:1px solid var(--accent); border-radius:8px; padding:6px;
+    box-shadow:0 6px 24px rgba(0,0,0,.5);
+  }
+  #choiceMenu button{
+    background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:6px; padding:7px 12px; cursor:pointer; font-size:13px; font-family:inherit;
+    text-align:left; min-width:180px;
+  }
+  #choiceMenu button:hover{border-color:var(--accent);}
+  #toastBox{
+    position:absolute; top:100px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; gap:6px; align-items:center; pointer-events:none;
+  }
+  .toast{
+    background:rgba(30,42,66,.95); border:1px solid var(--line); border-radius:8px;
+    padding:6px 14px; font-size:13px; animation:fadein .2s ease;
+  }
+  .toast.warn{border-color:#e5484d; color:#ffb3b5;}
+  .toast.good{border-color:#3ed598; color:#b9f2da;}
+  @keyframes fadein{from{opacity:0; transform:translateY(-6px);} to{opacity:1;}}
+  .overlay{
+    position:absolute; inset:0; display:flex; justify-content:center; align-items:center;
+    background:rgba(5,9,18,.82); border-radius:10px; z-index:10;
+  }
+  .modal{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:26px 32px; max-width:680px; text-align:center; box-shadow:0 10px 60px rgba(0,0,0,.6);
+  }
+  .modal h1{font-size:26px; margin-bottom:6px; letter-spacing:2px;}
+  .modal h2{font-size:20px; margin-bottom:14px;}
+  .modal p{color:var(--dim); font-size:13.5px; line-height:1.9; text-align:left; margin:8px 0;}
+  .modal .choices{display:flex; flex-direction:column; gap:8px; margin:16px 0 4px;}
+  .modal .choices button{
+    text-align:left; padding:10px 14px; font-size:14px; border-radius:8px;
+  }
+  .modal .big{
+    font-size:16px; padding:10px 28px; background:var(--accent); color:#04101f;
+    border:none; font-weight:600; margin-top:14px;
+  }
+  .hidden{display:none !important;}
+  .kbd{
+    display:inline-block; background:var(--panel2); border:1px solid var(--line);
+    border-radius:4px; padding:0 6px; font-size:12px; color:var(--text);
+  }
+  #statGrid{display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; margin:14px 0; text-align:left; font-size:14px;}
+  #statGrid b{color:#ffd76e; font-size:18px;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="1280" height="800"></canvas>
+
+  <div id="topbar" class="panel">
+    <span>⏱ <b id="tClock">0:00</b></span>
+    <span>📦 送达 <b id="tScore">0</b></span>
+    <span>🏆 下一奖励还差 <b id="tNext">50</b> 分</span>
+    <span>📍 站点 <b id="tStations">5</b>/26</span>
+    <span>🛫 航线许可 <b id="tAllow">3</b></span>
+    <span class="spacer"></span>
+    <button id="btnSpeed">▶×1</button>
+    <button id="btnPause">⏸ 暂停</button>
+  </div>
+
+  <div id="pendingHint"></div>
+  <div id="choiceMenu" class="hidden">
+    <button id="cmExtend">↱ 延伸这条航线</button>
+    <button id="cmNew">＋ 另建一条新航线</button>
+  </div>
+  <div id="toastBox"></div>
+
+  <div id="side" class="panel">
+    <div>空域层（画航线前选择）</div>
+    <div class="layers" id="layerBtns"></div>
+    <div id="drawStatus" style="color:#ffd76e; margin:4px 0; line-height:1.5;"></div>
+    <div class="hint">
+      <b style="color:#dbe6f5">连线三步走</b>：① 点一个站点当起点 → ② 依次点后续站点（绿虚线=可连，红虚线=撞禁飞/同层交叉）→ ③ 再点起点<b>闭合环线</b>，或<b>右键</b>完成开放线（无人机来回穿梭）<br>
+      <b style="color:#dbe6f5">中途加站</b>：按住任意航线的某一段<b>拖向站点</b>松手即可插入<br>
+      <b style="color:#dbe6f5">延伸航线</b>：点击开放线端点站 → 选"延伸"<br>
+      单击最后一站可撤销 · <span class="kbd">Backspace</span> 同效<br>
+      右键：完成开放线 / 取消绘制 / 删除航线 / 取消放置<br>
+      <span class="kbd">1</span>~<span class="kbd">5</span> 切换空域层 ·
+      <span class="kbd">空格</span> 暂停 · <span class="kbd">F</span> 加速
+    </div>
+  </div>
+
+  <div id="intro" class="overlay">
+    <div class="modal">
+      <h1>南开空运 NANKAI AIR</h1>
+      <h2 style="color:var(--dim)">八里台校区 · 无人机物流调度 v4</h2>
+      <p>📦 包裹的形状代表目的站点类型（圆形送圆形站……），无人机沿你的航线巡回装卸。包裹可在多条航线的<b style="color:#fff">共用站点中转接力</b>。</p>
+      <p>🛫 <b style="color:#fff">两种航线 + 随时延伸</b>：依次点站点后，<b style="color:#fff">再点起点 → 闭合环线</b>（绕圈），或 <b style="color:#fff">右键 → 开放线</b>（两端来回穿梭）。点击开放线的端点站可弹出菜单：<b style="color:#fff">延伸这条航线</b> 或 另建新线。点错单击最后一站撤销。</p>
+      <p>🎨 <b style="color:#fff">配色规则</b>：不同空域层用不同颜色；同一层的多条航线用同一颜色的<b style="color:#fff">不同深浅</b>区分。<b style="color:#ff8d90">同层航线之间不允许交叉</b>，不同层随便交叉（立交桥）。</p>
+      <p>🏙 <b style="color:#ff8d90">禁飞高楼</b>：二主楼、主楼不可横穿（红色斜纹区）。</p>
+      <p>📍 地图随时间<b style="color:#fff">随机生长</b>：开局只有随机 5 个站点，之后新站点陆续出现，逐渐铺满整个八里台校园（共 26 站）。</p>
+      <p>🏆 每送满 <b style="color:#fff">50 分</b>可自选奖励。站点爆仓（红色倒计时环 30 秒）任务即失败。</p>
+      <button class="big" id="btnStart">开始值班</button>
+    </div>
+  </div>
+
+  <div id="reward" class="overlay hidden">
+    <div class="modal">
+      <h2>🏆 里程碑达成 · 选择一项奖励</h2>
+      <div class="choices" id="rwChoices"></div>
+    </div>
+  </div>
+
+  <div id="gameover" class="overlay hidden">
+    <div class="modal">
+      <h1 id="goTitle">任务失败</h1>
+      <p id="goReason" style="text-align:center"></p>
+      <div id="statGrid"></div>
+      <button class="big" onclick="location.reload()">重新开始</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================= 基础 =======================
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height;
+
+const LAYERS = [
+  {name:"30m",  color:"#4da3ff"},
+  {name:"60m",  color:"#3ed598"},
+  {name:"90m",  color:"#ffb347"},
+  {name:"120m", color:"#c07bff"},
+  {name:"150m", color:"#ff6ea9"},
+];
+const DRONE_KINDS = {
+  normal : {name:"普通无人机", vmax:85,  cap:8, r:4.5, rotors:4, desc:"均衡型：载 8 件"},
+  express: {name:"高速无人机", vmax:130, cap:5, r:4.0, rotors:4, desc:"极速型：载 5 件"},
+  heavy  : {name:"重载无人机", vmax:55,  cap:12, r:6.5, rotors:6, desc:"重载型：载 12 件"},
+};
+const ACC = 130;            // 加速度 px/s²（梯形速度曲线）
+const CFG = {
+  dwell:0.4, queueCap:9, overloadTime:35,
+  maxRouteLen:10, stationStart:5, allowEvery:90,
+};
+
+// 禁飞高楼（仅 2 处；画的是全楼，判定用内缩核心区）
+const NOFLY = [
+  {name:"二主楼", x:752, y:366, w:154, h:44},
+  {name:"主楼",   x:848, y:530, w:62,  h:50},
+];
+
+// 站点（按校区图相对位置；开局随机出现 5 个，之后随时间随机生长）
+const STATION_DEFS = [
+  {name:"西门",         x:60,   y:215,  type:0},
+  {name:"学者公寓",     x:150,  y:268,  type:1},
+  {name:"运动场",       x:385,  y:325,  type:2},
+  {name:"二食堂",       x:616,  y:270,  type:3},
+  {name:"图书馆",       x:984,  y:332,  type:4},
+  {name:"新开湖",       x:1048, y:400,  type:0},
+  {name:"主楼",         x:877,  y:592,  type:1},
+  {name:"体育中心",     x:1017, y:248,  type:2},
+  {name:"体育馆",       x:912,  y:226,  type:3},
+  {name:"学生活动中心", x:441,  y:210,  type:4},
+  {name:"伯苓楼",       x:512,  y:410,  type:0},
+  {name:"三食堂",       x:728,  y:300,  type:1},
+  {name:"马蹄湖",       x:1185, y:300,  type:2},
+  {name:"新图书馆",     x:590,  y:452,  type:3},
+  {name:"范孙楼",       x:540,  y:512,  type:4},
+  {name:"化学楼",       x:625,  y:448,  type:0},
+  {name:"数学学院",     x:462,  y:350,  type:1},
+  {name:"经济学院",     x:362,  y:412,  type:2},
+  {name:"西南村",       x:445,  y:556,  type:3},
+  {name:"周恩来纪念碑", x:835,  y:630,  type:4},
+  {name:"省身楼",       x:747,  y:664,  type:0},
+  {name:"南门",         x:902,  y:680,  type:1},
+  {name:"东方艺术楼",   x:948,  y:464,  type:2},
+  {name:"蒙民伟楼",     x:1212, y:608,  type:3},
+  {name:"高培楼",       x:315,  y:150,  type:4},
+  {name:"南大联合大楼", x:1167, y:218,  type:0},
+];
+
+let S = null;
+let particles = [];
+let hoverSt = null;
+let drawing = null;   // {stations:[], layer, extend?}
+let dragCtx = null;   // 段拖拽插入：{route, idx, mouse, hoverSt, sx, sy, moved}
+let didDrag = false;  // 拖拽后抑制随后的 click 事件
+let curLayer = 0;
+
+// ======================= 初始化 =======================
+function newGame(){
+  const order = STATION_DEFS.map((d,i)=>i);
+  for(let i=order.length-1;i>0;i--){   // 洗牌，开局随机亮出 5 个站点
+    const j = Math.floor(Math.random()*(i+1));
+    [order[i],order[j]] = [order[j],order[i]];
+  }
+  S = {
+    phase:"intro", paused:true, fast:false, time:0,
+    score:0, nextMilestone:40, rewardCount:0, allowTimer:0,
+    routesAllowed:3, layersUnlocked:3, nextRouteId:1,
+    routes:[], pending:null, stationTimer:12,
+    stations:STATION_DEFS.map((d,i)=>({
+      name:d.name, x:d.x, y:d.y, type:d.type,
+      active: order.indexOf(i) < CFG.stationStart,
+      q:[], over:0, pods:0, spawnT:null
+    })),
+  };
+  particles = []; drawing = null;
+  recomputeReach();
+  buildLayerButtons();
+  updateHUD();
+}
+
+// ======================= 几何工具 =======================
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+
+function segInt(p,q,r,s){
+  const d1x=q.x-p.x, d1y=q.y-p.y, d2x=s.x-r.x, d2y=s.y-r.y;
+  const den=d1x*d2y - d1y*d2x;
+  if(Math.abs(den) < 1e-9) return null;
+  const t=((r.x-p.x)*d2y-(r.y-p.y)*d2x)/den;
+  const u=((r.x-p.x)*d1y-(r.y-p.y)*d1x)/den;
+  if(t>0.03 && t<0.97 && u>0.03 && u<0.97)
+    return {x:p.x+t*d1x, y:p.y+t*d1y};
+  return null;
+}
+
+function ptSegDist(p,a,b){
+  const dx=b.x-a.x, dy=b.y-a.y;
+  const L2=dx*dx+dy*dy;
+  let t = L2 ? ((p.x-a.x)*dx+(p.y-a.y)*dy)/L2 : 0;
+  t = Math.max(0, Math.min(1,t));
+  return Math.hypot(p.x-(a.x+t*dx), p.y-(a.y+t*dy));
+}
+
+// 线段在矩形内的穿行长度（Liang-Barsky 参数化裁剪）
+function segInsideRectLen(p,q,r){
+  const dx=q.x-p.x, dy=q.y-p.y;
+  let t0=0, t1=1;
+  const slabs=[
+    [-dx, p.x-r.x],
+    [ dx, r.x+r.w-p.x],
+    [-dy, p.y-r.y],
+    [ dy, r.y+r.h-p.y],
+  ];
+  for(const [pq,qq] of slabs){
+    if(pq===0){ if(qq<0) return 0; continue; }
+    const t=qq/pq;
+    if(pq<0){ if(t>t1) return 0; if(t>t0) t0=t; }
+    else    { if(t<t0) return 0; if(t<t1) t1=t; }
+  }
+  if(t1<=t0) return 0;
+  return (t1-t0)*Math.hypot(dx,dy);
+}
+
+// 禁飞判定：楼体核心区（内缩10px）内穿行深度 > 14px（或短段25%）才算穿越
+function segHitsNoFly(p,q){
+  const len=Math.hypot(q.x-p.x, q.y-p.y);
+  if(len===0) return null;
+  const depth = Math.min(14, len*0.25);
+  for(const r of NOFLY){
+    const ix=r.x+10, iy=r.y+10, iw=r.w-20, ih=r.h-20;
+    if(iw<=0 || ih<=0) continue;
+    if(segInsideRectLen(p,q,{x:ix,y:iy,w:iw,h:ih}) > depth) return r;
+  }
+  return null;
+}
+
+function routePts(route){ return route.stations.map(s=>({x:s.x,y:s.y})); }
+
+// 航线网可达性：经共用站点换乘后，每条航线最终可达的包裹类型
+function recomputeReach(){
+  const rs = S.routes;
+  const reach = rs.map(r=>new Set(r.stations.map(s=>s.type)));
+  const shared = rs.map((r,i)=>rs.map((r2,j)=> i!==j && r.stations.some(s=>r2.stations.includes(s))));
+  let changed = true;
+  while(changed){
+    changed = false;
+    for(let i=0;i<rs.length;i++){
+      for(let j=0;j<rs.length;j++){
+        if(i===j || !shared[i][j]) continue;
+        for(const t of reach[j]){
+          if(!reach[i].has(t)){ reach[i].add(t); changed = true; }
+        }
+      }
+    }
+  }
+  S.reach = reach;
+}
+
+// 同层交叉限制：候选线段是否与该层已有航线交叉（可排除某条航线，如正在延伸的自身）
+function crossOnLayer(a,b,layer,exclude){
+  for(const r of S.routes){
+    if(r.layer !== layer || r === exclude) continue;
+    const pts = routePts(r);
+    const m = r.loop ? pts.length : pts.length-1;
+    for(let i=0;i<m;i++){
+      if(segInt(a,b,pts[i],pts[(i+1)%pts.length])) return true;
+    }
+  }
+  return false;
+}
+
+// 绘制中的航线自身交叉检查（相邻段共端点会被 segInt 窗口自动排除）
+function selfCross(a,b,ds){
+  for(let i=0;i+1<ds.length;i++){
+    if(segInt(a,b,ds[i],ds[i+1])) return true;
+  }
+  return false;
+}
+
+function edgeBlocked(a,b,layer,ds,excludeRoute){
+  const nf = segHitsNoFly(a,b);
+  if(nf) return nf;
+  if(crossOnLayer(a,b,layer,excludeRoute)) return {name:"同层空域交叉"};
+  if(selfCross(a,b,ds)) return {name:"航线自交"};
+  return null;
+}
+
+// ======================= 配色与航线延伸 =======================
+function hexLerp(hex, f){  // f: 0=原色 → 1=白
+  const n = parseInt(hex.slice(1),16);
+  const r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  const m = x => Math.round(x + (255-x)*f);
+  return "rgb("+m(r)+","+m(g)+","+m(b)+")";
+}
+
+// 同层航线按开通顺序取不同深浅，跨层用不同色相
+const ROUTE_SHADES = [0, 0.28, 0.5, 0.68];
+function routeColor(r){
+  let idx = 0;
+  for(const rr of S.routes){
+    if(rr.layer !== r.layer) continue;
+    if(rr === r) break;
+    idx++;
+  }
+  return hexLerp(LAYERS[r.layer].color, ROUTE_SHADES[idx % ROUTE_SHADES.length]);
+}
+
+// 结构调整（延伸/闭合成环）后，把无人机均匀重排到航线上
+function normalizeDrones(route){
+  const m = route.loop ? route.stations.length : route.stations.length-1;
+  const cnt = route.drones.length;
+  route.drones.forEach((d,i)=>{
+    d.seg = Math.max(0, Math.min(m-1, Math.floor(i*m/cnt)));
+    d.t = 0; d.v = 0; d.dir = 1; d.dwell = 0.3;
+  });
+}
+
+// 段拖拽插入：检查把 st 插入 route 的第 idx 段（stations[idx]→stations[idx+1]）是否合法
+function dragInsertValid(route, idx, st){
+  if(route.stations.includes(st)) return {ok:false, name:"该站已在此航线上"};
+  const pts = routePts(route);
+  const A = pts[idx], B = pts[(idx+1)%pts.length];
+  const p = {x:st.x, y:st.y};
+  const nf = segHitsNoFly(A,p) || segHitsNoFly(p,B);
+  if(nf) return {ok:false, name:nf.name};
+  if(crossOnLayer(A,p,route.layer,route) || crossOnLayer(p,B,route.layer,route)) return {ok:false, name:"同层空域交叉"};
+  // 与本航线其余段的自交检查（被替换的原段除外）
+  const m = route.loop ? pts.length : pts.length-1;
+  for(let i=0;i<m;i++){
+    if(i===idx) continue;
+    if(segInt(A,p,pts[i],pts[(i+1)%pts.length]) || segInt(p,B,pts[i],pts[(i+1)%pts.length])) return {ok:false, name:"航线自交"};
+  }
+  return {ok:true};
+}
+
+let menuCtx = null;
+function hideMenu(){ menuCtx = null; document.getElementById("choiceMenu").classList.add("hidden"); }
+
+function openChoiceMenu(p, st){
+  const r = S.routes.find(r=>!r.loop && (r.stations[0]===st || r.stations[r.stations.length-1]===st));
+  if(!r) return false;
+  menuCtx = {route:r, atStart: r.stations[0]===st, st};
+  const menu = document.getElementById("choiceMenu");
+  const scale = cv.getBoundingClientRect().width / W;
+  menu.style.left = Math.min(p.x*scale + 14, cv.getBoundingClientRect().width - 200) + "px";
+  menu.style.top = (p.y*scale + 16) + "px";
+  menu.classList.remove("hidden");
+  return true;
+}
+
+function beginExtend(){
+  if(!menuCtx) return;
+  const {route, atStart} = menuCtx;
+  drawing = {
+    stations: atStart ? route.stations.slice().reverse() : route.stations.slice(),
+    layer: route.layer,
+    extend: {route, atStart, origLen: route.stations.length},
+  };
+  hideMenu();
+  updateHUD();
+  toast("延伸模式：点击新站点延长航线，右键完成", "good");
+}
+
+// ======================= 航线与无人机 =======================
+function makeDrone(kind){ const spec=DRONE_KINDS[kind];
+  return {kind, spec, seg:0, t:0, v:0, dir:1, dwell:0.4, cargo:[]}; }
+
+function addRoute(stationList, layer, loop){
+  const route = {id:S.nextRouteId++, stations:stationList, layer, loop:!!loop,
+    drones:[makeDrone("normal"), makeDrone("normal")]};
+  // 第二架错位放置，避免重叠浪费运力
+  const d2 = route.drones[1];
+  const n = route.stations.length;
+  if(route.loop){
+    d2.seg = Math.floor(n/2) % n;
+    d2.t = 0.5;
+  } else if(n >= 3){
+    d2.seg = Math.floor((n-1)/2);
+    d2.dir = -1;
+  }
+  S.routes.push(route);
+  recomputeReach();
+  toast("新航线开通（"+(route.loop?"环线":"开放线")+"）· 空域 "+LAYERS[layer].name+" · 配属 2 架无人机", "good");
+}
+
+function removeRoute(route){
+  const i = S.routes.indexOf(route);
+  if(i>=0) S.routes.splice(i,1);
+  S.routesAllowed++;
+  recomputeReach();
+  toast("航线已撤销，许可 +1");
+}
+
+// 梯形速度曲线：起步加速 → 匀速巡航 → 进站减速（最低爬行速度防死锁）
+// 环线绕圈；开放线到达端点后反向来回穿梭
+function updateDrone(route, d, dt){
+  if(d.dwell > 0){ d.dwell -= dt; return; }
+  const pts = route.stations;
+  let bIdx = d.seg + d.dir;
+  if(route.loop) bIdx = (bIdx + pts.length) % pts.length;
+  const a = pts[d.seg], b = pts[bIdx];
+  const len = dist(a,b) || 1;
+  const remain = (1 - d.t) * len;
+  const decelDist = (d.v*d.v) / (2*ACC);
+  if(remain <= decelDist + 3){
+    d.v = Math.max(14, d.v - ACC*dt);          // 减速进站
+  } else if(d.v < d.spec.vmax){
+    d.v = Math.min(d.spec.vmax, d.v + ACC*dt); // 起步加速
+  }                                            // 否则匀速巡航
+  d.t += d.v * dt / len;
+  if(d.t >= 1){
+    d.t = 0; d.v = 0;
+    let node = d.seg + d.dir;
+    if(route.loop) node = (node + pts.length) % pts.length;
+    service(route, d, pts[node]);
+    if(route.loop){
+      d.seg = node;
+    } else {
+      if(node === pts.length-1){ d.seg = node; d.dir = -1; }  // 到端点折返
+      else if(node === 0)        { d.seg = 0;    d.dir = 1;  }
+      else                        d.seg = node;
+    }
+    d.dwell = CFG.dwell;
+  }
+}
+
+function service(route, d, st){
+  const own = new Set(route.stations.map(s=>s.type));
+  const reach = S.reach ? (S.reach[S.routes.indexOf(route)] || own) : own;
+  // 卸货：目的站匹配 → 送达；本航线自身无法直接送达的包裹 → 在共用站点卸下中转接力
+  for(let i=d.cargo.length-1;i>=0;i--){
+    const p = d.cargo[i];
+    if(p === st.type){
+      d.cargo.splice(i,1);
+      S.score++;
+      particles.push({x:st.x, y:st.y-16, vx:(Math.random()-0.5)*30, vy:-40,
+        life:0.7, max:0.7, color:LAYERS[route.layer].color, r:3});
+    } else if(!own.has(p)){
+      const sharedHere = S.routes.some(rr=>rr!==route && rr.stations.includes(st));
+      if(sharedHere || !reach.has(p)){
+        d.cargo.splice(i,1);
+        st.q.push(p);
+      }
+    }
+  }
+  // 两段式装货：优先装载可直接送达的包裹，其次装载经换乘可达的包裹
+  for(const pass of [own, reach]){
+    let i = 0;
+    while(i < st.q.length && d.cargo.length < d.spec.cap){
+      const p = st.q[i];
+      if(pass.has(p) && p !== st.type){
+        d.cargo.push(p);
+        st.q.splice(i,1);
+      } else i++;
+    }
+  }
+}
+
+function dronePos(d, route){
+  const pts = route.stations, n = pts.length;
+  const a = pts[d.seg];
+  const bIdx = d.seg + d.dir + (route.loop ? n : 0);
+  const b = pts[bIdx % n];
+  return {x:a.x+(b.x-a.x)*d.t, y:a.y+(b.y-a.y)*d.t};
+}
+
+// ======================= 包裹生成（每站独立出件） =======================
+// 全局目标出件率随时间爬坡（12件/分起步），均摊到每个活跃站点；
+// 当多站临近爆仓时全图减速（减压刹车），避免死亡螺旋
+function spawnLogic(dt){
+  const active = S.stations.filter(s=>s.active);
+  if(!active.length) return;
+  const target = 12 + S.time/40;                    // 全局件/分钟
+  const interval = active.length * 60 / target;     // 每站间隔秒
+  const nearFull = active.filter(s=>s.q.length >= CFG.queueCap-2).length;
+  const brake = 1 + 2.0*(nearFull/active.length);
+  for(const st of active){
+    st.spawnT = (st.spawnT ?? interval) - dt/brake;
+    if(st.spawnT <= 0){
+      const types = active.map(s=>s.type);
+      let t;
+      do { t = types[Math.floor(Math.random()*types.length)]; } while(t === st.type && types.length > 1);
+      st.q.push(t);
+      st.spawnT = interval*(0.7 + 0.6*Math.random());
+    }
+  }
+}
+
+// 站点随机生长（Mini Metro 式）：开局 5 个，随时间随机点亮新站点
+function stationSpawnLogic(dt){
+  const inactive = S.stations.filter(s=>!s.active);
+  if(!inactive.length) return;
+  S.stationTimer -= dt;
+  if(S.stationTimer > 0) return;
+  const interval = Math.max(28, 55 - S.time/60);
+  S.stationTimer = interval * (0.8 + 0.4*Math.random());
+  const st = inactive[Math.floor(Math.random()*inactive.length)];
+  st.active = true;
+  toast("📍 新站点开通："+st.name+"，记得接入你的航线网络", "good");
+}
+
+function overloadLogic(dt){
+  for(const st of S.stations){
+    if(!st.active) continue;
+    const cap = CFG.queueCap + st.pods*6;
+    if(st.q.length >= cap){
+      st.over += dt;
+      if(st.over >= CFG.overloadTime){
+        gameOver(st.name+" 站包裹爆仓，配送系统瘫痪。");
+        return;
+      }
+    } else {
+      st.over = Math.max(0, st.over - dt*2);
+    }
+  }
+}
+
+// ======================= 里程碑奖励 + 周期补给 =======================
+function rewardLogic(){
+  if(S.score >= S.nextMilestone){
+    S.nextMilestone += 40 + S.rewardCount*10;
+    S.rewardCount++;
+    openReward();
+  }
+}
+
+// Mini Metro 式周期补给：每 90 秒自动 +1 航线许可，保证网络能跟上站点生长
+function timeAllowanceLogic(dt){
+  S.allowTimer += dt;
+  if(S.allowTimer >= CFG.allowEvery){
+    S.allowTimer = 0;
+    S.routesAllowed++;
+    toast("🗓 新一周：航线许可 +1", "good");
+  }
+}
+
+function openReward(){
+  S.paused = true;
+  const opts = [];
+  opts.push({label:"🛫 新航线许可 +1", desc:"可再规划一条航线（环线或开放线）", ok:()=>true,
+    apply:()=>{ S.routesAllowed++; }});
+  if(S.layersUnlocked < LAYERS.length){
+    opts.push({label:"🌐 空域扩展 +1 层", desc:"解锁 "+LAYERS[S.layersUnlocked].name+" 空域层，更多交叉自由度", ok:()=>true,
+      apply:()=>{ S.layersUnlocked++; buildLayerButtons(); toast("已解锁空域 "+LAYERS[S.layersUnlocked-1].name, "good"); }});
+  }
+  for(const k of ["normal","express","heavy"]){
+    const sp = DRONE_KINDS[k];
+    opts.push({label:"🚁 "+sp.name+" ×1", desc:sp.desc+"（选定后点击一条航线放置）", ok:()=>S.routes.length>0,
+      apply:()=>{ S.pending = {kind:"drone", spec:k}; showPendingHint(); }});
+  }
+  opts.push({label:"📦 储货吊舱 ×1", desc:"挂载到一个站点，等待上限 +6（选定后点击站点放置）", ok:()=>true,
+    apply:()=>{ S.pending = {kind:"pod"}; showPendingHint(); }});
+
+  const pool = opts.filter(o=>o.ok());
+  const picks = [];
+  while(picks.length<4 && pool.length){ picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
+  const box = document.getElementById("rwChoices");
+  box.innerHTML = "";
+  for(const p of picks){
+    const b = document.createElement("button");
+    b.innerHTML = "<b>"+p.label+"</b><br><span style='color:var(--dim);font-size:12px'>"+p.desc+"</span>";
+    b.onclick = ()=>{ p.apply(); S.paused = false;
+      document.getElementById("reward").classList.add("hidden");
+      updateHUD(); };
+    box.appendChild(b);
+  }
+  document.getElementById("reward").classList.remove("hidden");
+}
+
+function showPendingHint(){
+  const el = document.getElementById("pendingHint");
+  if(!S.pending){ el.style.display = "none"; return; }
+  el.style.display = "block";
+  el.textContent = S.pending.kind === "pod"
+    ? "📦 请点击一个站点挂载储货吊舱（右键/ Esc 放弃）"
+    : "🚁 请点击一条航线放置"+DRONE_KINDS[S.pending.spec].name+"（右键/ Esc 放弃）";
+}
+
+function tryPlace(p){
+  if(S.pending.kind === "pod"){
+    const st = stationAt(p);
+    if(st){
+      st.pods++;
+      S.pending = null; showPendingHint();
+      toast("储货吊舱已挂载至 "+st.name+"，等待上限 +6", "good");
+      return true;
+    }
+    return false;
+  }
+  const r = routeAt(p);
+  if(r){
+    const kindName = DRONE_KINDS[S.pending.spec].name;
+    const d = makeDrone(S.pending.spec);
+    const maxSeg = r.loop ? r.stations.length-1 : r.stations.length-2;
+    d.seg = Math.max(0, Math.min(maxSeg, Math.floor(Math.random()*(maxSeg+1))));
+    d.t = Math.random();
+    r.drones.push(d);
+    S.pending = null; showPendingHint();
+    toast(kindName + "已加入航线", "good");
+    return true;
+  }
+  return false;
+}
+
+// ======================= 输入 =======================
+function canvasPos(e){
+  const r = cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height};
+}
+
+function stationAt(p){
+  let best = null, bd = 22;
+  for(const s of S.stations){
+    if(!s.active) continue;
+    const d = dist(p, s);
+    if(d < bd){ bd = d; best = s; }
+  }
+  return best;
+}
+
+function routeAt(p){
+  for(const r of S.routes){
+    const pts = routePts(r);
+    const m = r.loop ? pts.length : pts.length-1;
+    for(let i=0;i<m;i++){
+      if(ptSegDist(p, pts[i], pts[(i+1)%pts.length]) < 7) return r;
+    }
+  }
+  return null;
+}
+
+// 完成绘制：close=true 闭合环线，false 开放线；drawing.extend 存在时为延伸已有航线
+function finishDrawing(close){
+  const ds = drawing.stations;
+  const ext = drawing.extend;
+  if(close){
+    const first = ds[0], last = ds[ds.length-1];
+    const blk = edgeBlocked({x:last.x,y:last.y},{x:first.x,y:first.y}, drawing.layer, ds, ext ? ext.route : null);
+    if(blk){ toast("无法闭合环线："+blk.name+"，可改右键完成开放线", "warn"); return; }
+    if(ext){
+      ext.route.stations = ds.slice();
+      ext.route.loop = true;
+      normalizeDrones(ext.route);
+      recomputeReach();
+      toast("航线已闭合成环线 · "+ds.length+" 站", "good");
+    } else {
+      addRoute(ds.slice(), drawing.layer, true);
+    }
+  } else if(ext){
+    if(ds.length === ext.origLen){
+      toast("未延伸任何站点");
+    } else {
+      ext.route.stations = ds.slice();
+      normalizeDrones(ext.route);
+      recomputeReach();
+      toast("航线已延伸至 "+ds.length+" 站", "good");
+    }
+  } else {
+    addRoute(ds.slice(), drawing.layer, false);
+  }
+  drawing = null;
+  updateHUD();
+}
+
+cv.addEventListener("mousemove", e=>{
+  if(!S) return;
+  const p = canvasPos(e);
+  hoverSt = stationAt(p);
+  if(dragCtx){
+    dragCtx.mouse = p;
+    dragCtx.hoverSt = hoverSt;
+    if(!dragCtx.moved && Math.hypot(p.x-dragCtx.sx, p.y-dragCtx.sy) > 6) dragCtx.moved = true;
+    cv.style.cursor = "grabbing";
+    return;
+  }
+  cv.style.cursor = (hoverSt || S.pending) ? "pointer" : "crosshair";
+});
+
+// 段拖拽：按住线路中段拖向某个站点，松手即把该站插入此段
+cv.addEventListener("mousedown", e=>{
+  if(e.button!==0) return;
+  if(!S || S.phase!=="run" || S.paused) return;
+  if(drawing || S.pending || menuCtx) return;
+  const p = canvasPos(e);
+  if(stationAt(p)) return;               // 站点交互优先
+  const r = routeAt(p);
+  if(!r) return;
+  const pts = routePts(r);
+  const m = r.loop ? pts.length : pts.length-1;
+  let best=-1, bd=9;
+  for(let i=0;i<m;i++){
+    const d = ptSegDist(p, pts[i], pts[(i+1)%pts.length]);
+    if(d<bd){ bd=d; best=i; }
+  }
+  if(best<0) return;
+  dragCtx = {route:r, idx:best, mouse:p, hoverSt:null, sx:p.x, sy:p.y, moved:false};
+});
+
+cv.addEventListener("mouseup", e=>{
+  if(e.button!==0 || !dragCtx) return;
+  const ctx = dragCtx;
+  dragCtx = null;
+  if(!ctx.moved) return;                 // 视为普通点击，不处理
+  didDrag = true;                        // 抑制随后的 click
+  const st = ctx.hoverSt || stationAt(ctx.mouse);
+  if(!st) return;                        // 没拖到站点上，取消
+  const v = dragInsertValid(ctx.route, ctx.idx, st);
+  if(!v.ok){ toast("无法插入："+v.name, "warn"); return; }
+  if(ctx.route.stations.length >= CFG.maxRouteLen){ toast("航线最多 "+CFG.maxRouteLen+" 站", "warn"); return; }
+  ctx.route.stations.splice(ctx.idx+1, 0, st);
+  normalizeDrones(ctx.route);
+  recomputeReach();
+  toast("已在线路中插入 "+st.name+" 站", "good");
+  updateHUD();
+});
+
+cv.addEventListener("click", e=>{
+  if(!S || S.phase!=="run" || S.paused) return;
+  if(didDrag){ didDrag = false; return; }  // 拖拽结束后的 click 不作数
+  const p = canvasPos(e);
+  // 端点选择菜单打开时，先消费这次点击（关闭菜单）
+  if(menuCtx){ hideMenu(); return; }
+  if(S.pending){
+    if(tryPlace(p)) return;
+  }
+  const st = stationAt(p);
+  if(drawing){
+    if(!st) return;
+    const ds = drawing.stations;
+    const ext = drawing.extend;
+    // 延伸模式：点击另一端可闭合成环线；普通模式：点击起点闭合
+    const closeTarget = ext ? (ext.atStart ? ds[ext.origLen-1] : ds[0]) : ds[0];
+    if(st === closeTarget){
+      if(!ext && ds.length === 1){ drawing = null; toast("已取消绘制"); updateHUD(); return; }
+      if(ds.length >= 3){ finishDrawing(true); return; }
+      if(!ext){ toast("至少 3 站才能闭合环线"); return; }
+    }
+    if(st === ds[ds.length-1]){
+      if(ext && ds.length <= ext.origLen){ toast("延伸模式下不能撤销原有站点"); return; }
+      ds.pop();               // 点击最后一站 = 撤销它
+      updateHUD();
+      return;
+    }
+    if(ds.includes(st)){ toast("该站已在本次航线中"); return; }
+    if(ds.length >= CFG.maxRouteLen){ toast("航线最多 "+CFG.maxRouteLen+" 站"); return; }
+    const last = ds[ds.length-1];
+    const blk = edgeBlocked({x:last.x,y:last.y},{x:st.x,y:st.y}, drawing.layer, ds, ext ? ext.route : null);
+    if(blk){ toast("无法连接："+blk.name+"（红色虚线）", "warn"); return; }
+    ds.push(st);
+    updateHUD();
+  } else if(st){
+    // 点击开放线的端点站 → 弹出"延伸 / 新建"选择菜单
+    if(openChoiceMenu(p, st)) return;
+    if(S.routesAllowed - S.routes.length > 0){
+      drawing = {stations:[st], layer:curLayer};
+      updateHUD();
+    } else toast("已达最大线路数，等待每周补给或选择奖励", "warn");
+  }
+});
+
+cv.addEventListener("contextmenu", e=>{
+  e.preventDefault();
+  if(!S || S.phase!=="run") return;
+  if(menuCtx){ hideMenu(); return; }
+  if(S.pending){ S.pending = null; showPendingHint(); toast("已放弃放置"); return; }
+  if(drawing){
+    if(drawing.stations.length >= 2) finishDrawing(false);   // 完成开放线
+    else { drawing = null; toast("已取消绘制"); }
+    updateHUD();
+    return;
+  }
+  const p = canvasPos(e);
+  const r = routeAt(p);
+  if(r) removeRoute(r);
+});
+
+document.addEventListener("keydown", e=>{
+  if(!S) return;
+  if(e.key >= "1" && e.key <= "5"){ setLayer(+e.key-1); }
+  else if(e.code === "Space"){
+    e.preventDefault();
+    if(S.phase==="run"){ S.paused = !S.paused; updateHUD(); }
+  }
+  else if(e.key === "f" || e.key === "F"){ toggleSpeed(); }
+  else if(e.key === "Backspace" || e.key === "u" || e.key === "U"){
+    if(drawing){
+      e.preventDefault();
+      if(drawing.stations.length > 1){ drawing.stations.pop(); }
+      else { drawing = null; }
+      updateHUD();
+    }
+  }
+  else if(e.key === "Escape"){
+    if(menuCtx){ hideMenu(); }
+    else if(drawing){ drawing = null; }
+    else if(S.pending){ S.pending = null; showPendingHint(); toast("已放弃放置"); }
+  }
+});
+
+// 端点选择菜单按钮
+document.getElementById("cmExtend").addEventListener("click", beginExtend);
+document.getElementById("cmNew").addEventListener("click", ()=>{
+  if(!menuCtx) return;
+  drawing = {stations:[menuCtx.st], layer:curLayer};
+  hideMenu();
+  updateHUD();
+});
+
+// ======================= UI =======================
+function buildLayerButtons(){
+  const box = document.getElementById("layerBtns");
+  box.innerHTML = "";
+  LAYERS.forEach((L,i)=>{
+    const b = document.createElement("button");
+    b.textContent = (i+1)+"层";
+    b.dataset.l = i;
+    if(i >= S.layersUnlocked){
+      b.classList.add("locked");
+      b.title = "锁定 · 通过里程碑奖励解锁";
+    }
+    b.addEventListener("click", ()=>{
+      if(i < S.layersUnlocked) setLayer(i);
+      else toast("该空域层尚未解锁，选择「空域扩展」奖励", "warn");
+    });
+    box.appendChild(b);
+  });
+  setLayer(Math.min(curLayer, S.layersUnlocked-1));
+}
+
+function setLayer(l){
+  if(l >= S.layersUnlocked) return;
+  curLayer = l;
+  document.querySelectorAll("#layerBtns button").forEach(b=>{
+    const li = +b.dataset.l;
+    const on = li===l;
+    b.classList.toggle("active", on);
+    b.style.borderColor = LAYERS[li].color;
+    b.style.color = on ? "#04101f" : LAYERS[li].color;
+    b.style.background = on ? LAYERS[li].color : "var(--panel2)";
+  });
+  if(drawing) drawing.layer = l;
+}
+
+function toggleSpeed(){
+  if(!S) return;
+  S.fast = !S.fast;
+  document.getElementById("btnSpeed").textContent = S.fast ? "▶×2" : "▶×1";
+}
+document.getElementById("btnSpeed").addEventListener("click", toggleSpeed);
+document.getElementById("btnPause").addEventListener("click", ()=>{
+  if(S && S.phase==="run"){ S.paused = !S.paused; updateHUD(); }
+});
+
+function updateHUD(){
+  document.getElementById("tScore").textContent = S.score;
+  document.getElementById("tStations").textContent = S.stations.filter(s=>s.active).length;
+  document.getElementById("tAllow").textContent = Math.max(0, S.routesAllowed - S.routes.length);
+  document.getElementById("tNext").textContent = Math.max(0, S.nextMilestone - S.score);
+  const m = Math.floor(S.time/60), s = Math.floor(S.time%60);
+  document.getElementById("tClock").textContent = m+":"+(s<10?"0":"")+s;
+  document.getElementById("btnPause").textContent = S.paused ? "▶ 继续" : "⏸ 暂停";
+  // 连线流程动态指引
+  const dsEl = document.getElementById("drawStatus");
+  if(S.pending){
+    dsEl.textContent = S.pending.kind==="pod" ? "📦 放置模式：点击一个站点挂吊舱（右键放弃）"
+                                              : "🚁 放置模式：点击一条航线放"+DRONE_KINDS[S.pending.spec].name+"（右键放弃）";
+  } else if(drawing){
+    const n = drawing.stations.length;
+    if(drawing.extend){
+      dsEl.textContent = "延伸模式："+n+"/"+CFG.maxRouteLen+" 站 · 点击新站点延长（绿虚线=可连）· 点另一端闭合成环 · 右键完成";
+    } else {
+      dsEl.textContent = "绘制中：已选 "+n+"/"+CFG.maxRouteLen+" 站"
+        + (n===1 ? " · 继续点击站点连线"
+                : " · 点起点=环线 · 右键=开放线 · 点最后一站撤销");
+    }
+  } else if(S.routesAllowed - S.routes.length > 0){
+    dsEl.textContent = "就绪：点击任意站点开始绘制航线（先用上方按钮选空域层）";
+  } else {
+    dsEl.textContent = "无剩余航线许可 · 达成里程碑后选择奖励获取";
+  }
+}
+
+function toast(msg, cls){
+  const box = document.getElementById("toastBox");
+  const d = document.createElement("div");
+  d.className = "toast"+(cls ? " "+cls : "");
+  d.textContent = msg;
+  box.appendChild(d);
+  setTimeout(()=>{ d.style.opacity = "0"; d.style.transition = "opacity .4s"; }, 2600);
+  setTimeout(()=>d.remove(), 3100);
+  while(box.children.length > 4) box.firstChild.remove();
+}
+
+function gameOver(reason){
+  S.phase = "over";
+  showPendingHint();
+  document.getElementById("goReason").textContent = reason;
+  document.getElementById("statGrid").innerHTML =
+    "<div>📦 累计送达</div><div><b>"+S.score+"</b> 件</div>"+
+    "<div>📅 值班时长</div><div><b>"+(Math.floor(S.time/60))+"</b> 分钟</div>"+
+    "<div>🛫 开通航线</div><div><b>"+S.routes.length+"</b> 条</div>"+
+    "<div>📍 站点规模</div><div><b>"+S.stations.filter(s=>s.active).length+"</b> / 26</div>";
+  document.getElementById("gameover").classList.remove("hidden");
+}
+
+document.getElementById("btnStart").addEventListener("click", ()=>{
+  document.getElementById("intro").classList.add("hidden");
+  S.phase = "run"; S.paused = false;
+  toast("欢迎上任！先规划你的第一条航线吧", "good");
+});
+
+// ======================= 背景（离屏渲染，按校区图布局） =======================
+const bg = document.createElement("canvas");
+bg.width = W; bg.height = H;
+(function renderBG(){
+  const c = bg.getContext("2d");
+  c.fillStyle = "#0d1626";
+  c.fillRect(0,0,W,H);
+  // 绿地块
+  c.fillStyle = "#10241a";
+  [[260,380,180,110],[700,440,120,80],[1000,470,160,110],[180,560,220,140],
+   [1080,420,120,90],[520,600,150,90]].forEach(([x,y,w,h])=>{
+    c.beginPath(); c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2); c.fill();
+  });
+  // 道路：大中路斜贯东西（对应校区图主干道）
+  c.strokeStyle = "#22304a"; c.lineCap = "round";
+  const roads = [
+    [60,215, 240,278, 12],[240,278, 450,370, 12],[450,370, 660,436, 12],
+    [660,436, 900,482, 12],[900,482, 1280,510, 12],
+    [40,120, 40,700, 10],[40,730, 1280,745, 10],
+    [240,120, 240,270, 8],[240,190, 700,190, 8],[450,190, 450,300, 8],
+    [560,190, 560,270, 8],[700,190, 700,440, 8],
+    [900,190, 900,330, 8],[900,330, 1140,330, 8],[1140,330, 1140,190, 8],
+    [1040,330, 1040,440, 8],
+    [877,500, 877,740, 10],
+    [380,470, 380,640, 8],[380,600, 620,640, 8],
+    [620,640, 620,740, 8],
+  ];
+  for(const [x1,y1,x2,y2,w] of roads){
+    c.lineWidth = w;
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  }
+  // 马蹄湖（东侧，C 形湖）
+  c.strokeStyle = "#17455c"; c.lineWidth = 34; c.lineCap = "round";
+  c.beginPath(); c.arc(1178,352,40, Math.PI*0.55, Math.PI*1.85); c.stroke();
+  c.strokeStyle = "#1c5a78"; c.lineWidth = 26;
+  c.beginPath(); c.arc(1178,352,40, Math.PI*0.55, Math.PI*1.85); c.stroke();
+  // 新开湖（马蹄湖西侧椭圆湖）
+  c.fillStyle = "#17455c";
+  c.beginPath(); c.ellipse(989,392,58,30,0,0,Math.PI*2); c.fill();
+  c.fillStyle = "#1c5a78";
+  c.beginPath(); c.ellipse(989,392,50,23,0,0,Math.PI*2); c.fill();
+  c.fillStyle = "#3f7ea0"; c.font = "12px sans-serif"; c.textAlign = "center";
+  c.fillText("马蹄湖", 1150, 395);
+  c.fillText("新开湖", 989, 396);
+  // 宿舍区群（顶部）
+  c.fillStyle = "#1a2740";
+  for(let i=0;i<6;i++) for(let j=0;j<2;j++)
+    c.fillRect(560+i*52, 230+j*26, 38, 14);
+  // 西区学生公寓群
+  for(let i=0;i<4;i++) c.fillRect(255+i*42, 110+ (i%2)*24, 30, 14);
+  // 校门标注
+  c.fillStyle = "#57708f"; c.font = "11px sans-serif";
+  c.fillText("▲ 西门", 60, 198);
+  c.fillText("南门 ▲", 902, 700);
+  c.fillText("卫津路", 28, 420);
+  c.fillText("复康路", 640, 762);
+  // 大中路名
+  c.save();
+  c.translate(430,352); c.rotate(0.42);
+  c.fillStyle = "#3a4d6d"; c.font = "13px sans-serif";
+  c.fillText("大 中 路", 0, -14);
+  c.restore();
+  // 指北针
+  c.strokeStyle = "#3a4d6d"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(70,80); c.lineTo(70,50); c.stroke();
+  c.beginPath(); c.moveTo(70,50); c.lineTo(64,62); c.lineTo(76,62); c.closePath();
+  c.fillStyle = "#3a4d6d"; c.fill();
+  c.fillText("N", 70, 96);
+})();
+
+// ======================= 绘制 =======================
+function drawShape(x,y,r,t,fill,stroke,lw){
+  ctx.beginPath();
+  if(t===0) ctx.arc(x,y,r,0,Math.PI*2);
+  else if(t===1){
+    ctx.moveTo(x,y-r); ctx.lineTo(x+r*0.95,y+r*0.75); ctx.lineTo(x-r*0.95,y+r*0.75); ctx.closePath();
+  }
+  else if(t===2){ const s=r*0.85; ctx.rect(x-s,y-s,s*2,s*2); }
+  else if(t===3){
+    for(let k=0;k<5;k++){
+      const a=-Math.PI/2+k*2*Math.PI/5;
+      const px=x+Math.cos(a)*r, py=y+Math.sin(a)*r;
+      k ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+    }
+    ctx.closePath();
+  }
+  else {
+    for(let k=0;k<10;k++){
+      const a=-Math.PI/2+k*Math.PI/5;
+      const rr = k%2 ? r*0.45 : r;
+      const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr;
+      k ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+    }
+    ctx.closePath();
+  }
+  if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw||2; ctx.stroke(); }
+}
+
+function render(){
+  ctx.clearRect(0,0,W,H);
+  ctx.drawImage(bg,0,0);
+
+  // 禁飞高楼
+  for(const r of NOFLY){
+    ctx.save();
+    ctx.beginPath(); ctx.rect(r.x,r.y,r.w,r.h); ctx.clip();
+    ctx.fillStyle = "#26161c"; ctx.fillRect(r.x,r.y,r.w,r.h);
+    ctx.strokeStyle = "rgba(229,72,77,.35)"; ctx.lineWidth = 1.5;
+    for(let x=r.x-r.h; x<r.x+r.w; x+=9){
+      ctx.beginPath(); ctx.moveTo(x, r.y+r.h); ctx.lineTo(x+r.h, r.y); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#e5484d"; ctx.lineWidth = 2;
+    ctx.strokeRect(r.x,r.y,r.w,r.h);
+    ctx.fillStyle = "#ff8d90"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🚫 "+r.name, r.x+r.w/2, r.y-6);
+  }
+
+  // 航线（环线闭合 / 开放线不闭合；同层深浅区分，跨层不同色相）
+  for(const r of S.routes){
+    const col = routeColor(r);
+    const pts = routePts(r);
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 9; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.beginPath();
+    pts.forEach((p,i)=> i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+    if(r.loop) ctx.closePath();
+    ctx.stroke();
+    ctx.globalAlpha = 0.95;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7,6]);
+    ctx.beginPath();
+    pts.forEach((p,i)=> i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+    if(r.loop) ctx.closePath();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    // 端点标记（开放线的两端画小圆点，示意折返点）
+    if(!r.loop){
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, 3, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(pts[pts.length-1].x, pts[pts.length-1].y, 3, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  // 段拖拽预览：原段淡化，拖到站点上显示新路径（绿=可插入，红=非法）
+  if(dragCtx){
+    const pts = routePts(dragCtx.route);
+    const col = routeColor(dragCtx.route);
+    const A = pts[dragCtx.idx], B = pts[(dragCtx.idx+1)%pts.length];
+    ctx.globalAlpha = 0.25;
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+    ctx.globalAlpha = 1;
+    if(dragCtx.hoverSt){
+      const v = dragInsertValid(dragCtx.route, dragCtx.idx, dragCtx.hoverSt);
+      ctx.strokeStyle = v.ok ? "#3ed598" : "#ff4d55";
+      ctx.globalAlpha = 0.9; ctx.lineWidth = 2.5; ctx.setLineDash([4,6]);
+      ctx.beginPath();
+      ctx.moveTo(A.x,A.y); ctx.lineTo(dragCtx.hoverSt.x,dragCtx.hoverSt.y); ctx.lineTo(B.x,B.y);
+      ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(dragCtx.hoverSt.x, dragCtx.hoverSt.y, 18, 0, Math.PI*2); ctx.stroke();
+    } else {
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.setLineDash([4,6]);
+      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(dragCtx.mouse.x, dragCtx.mouse.y); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+  }
+
+  // 正在绘制的航线（引导式：序号徽章 + 实时预览 + 起点提示）
+  if(drawing){
+    const col = drawing.extend ? routeColor(drawing.extend.route) : LAYERS[drawing.layer].color;
+    const ds = drawing.stations;
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.7;
+    ctx.lineWidth = 2.5; ctx.setLineDash([5,7]);
+    ctx.beginPath();
+    ds.forEach((p,i)=> i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    const lastPt = ds[ds.length-1];
+    // 悬停预览：绿虚线=可连，红虚线=禁飞/同层交叉
+    if(hoverSt && !ds.includes(hoverSt) && ds.length < CFG.maxRouteLen){
+      const blk = edgeBlocked(lastPt, hoverSt, drawing.layer, ds);
+      ctx.strokeStyle = blk ? "#ff4d55" : "#3ed598";
+      ctx.globalAlpha = 0.9; ctx.lineWidth = 2; ctx.setLineDash([4,6]);
+      ctx.beginPath(); ctx.moveTo(lastPt.x,lastPt.y); ctx.lineTo(hoverSt.x,hoverSt.y); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    // 已选站点序号徽章
+    ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+    ds.forEach((p,i)=>{
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(p.x-14, p.y-16, 8, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#04101f";
+      ctx.fillText(String(i+1), p.x-14, p.y-13);
+    });
+    // 起点脉冲环 + 状态文字
+    const f0 = ds[0];
+    const pulse = 0.5+0.5*Math.sin(S.time*5);
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.4+0.6*pulse; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(f0.x, f0.y, 22, 0, Math.PI*2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = col;
+    if(ds.length >= 2 && hoverSt === f0) ctx.fillText("↻ 点击闭合环线", f0.x, f0.y-32);
+    else if(ds.length >= 2) ctx.fillText("点起点=环线 · 右键=开放线", f0.x, f0.y-32);
+    else ctx.fillText("起点 · 继续点击站点", f0.x, f0.y-32);
+  }
+
+  // 无人机（梯形速度曲线飞行；按空域层画投影，机身用航线深浅色）
+  for(const r of S.routes){
+    const col = routeColor(r);
+    for(const d of r.drones){
+      const p = dronePos(d, r);
+      const lift = 5 + r.layer*6;
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = "#000";
+      ctx.beginPath(); ctx.ellipse(p.x, p.y+lift, d.spec.r+3, (d.spec.r+3)*0.45, 0, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+      // 机身
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, d.spec.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      const offs = d.spec.rotors === 6
+        ? [[-8,-5],[8,-5],[0,-8],[-8,5],[8,5],[0,8]]
+        : [[-6,-6],[6,-6],[-6,6],[6,6]];
+      for(const [dx,dy] of offs){
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+dx,p.y+dy); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x+dx, p.y+dy, 2.2, 0, Math.PI*2); ctx.stroke();
+      }
+      // 载货
+      for(let i=0;i<d.cargo.length;i++){
+        drawShape(p.x-(d.cargo.length-1)*3+i*6, p.y-d.spec.r-8, 3.2, d.cargo[i], "#e8eef7", null);
+      }
+    }
+  }
+
+  // 站点
+  for(const st of S.stations){
+    if(!st.active) continue;
+    const onRoute = S.routes.some(r=>r.stations.includes(st));
+    const cap = CFG.queueCap + st.pods*6;
+    if(st.over > 0){
+      const f = st.over / CFG.overloadTime;
+      ctx.strokeStyle = "#ff4d55"; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, 21, -Math.PI/2, -Math.PI/2 + f*Math.PI*2);
+      ctx.stroke();
+    }
+    drawShape(st.x, st.y, 12, st.type, "#e9f0fa", onRoute ? "#3a4d6d" : "#8090a8", 2.5);
+    if(hoverSt === st){
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(st.x, st.y, 18, 0, Math.PI*2); ctx.stroke();
+    }
+    // 未接入任何航线的站点：灰色脉冲警示
+    if(!onRoute){
+      const pulse2 = 0.4+0.6*Math.sin(S.time*4 + st.x);
+      ctx.strokeStyle = "#5a6b85"; ctx.globalAlpha = 0.35+0.5*pulse2;
+      ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.arc(st.x, st.y, 19, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      if(st.q.length > 0){
+        ctx.fillStyle = "#8fa3c0"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("未接入航线", st.x, st.y-26);
+      }
+    }
+    // 等待包裹
+    const n = st.q.length;
+    for(let i=0;i<Math.min(n, 16);i++){
+      const row = Math.floor(i/4), colI = i%4;
+      drawShape(st.x+18+colI*10, st.y-8+row*10, 3.8, st.q[i], "#cfd9e8", null);
+    }
+    if(n >= cap){
+      ctx.fillStyle = "#ff4d55"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("爆仓!", st.x+18, st.y+24);
+    }
+    // 储货吊舱
+    for(let i=0;i<st.pods;i++){
+      ctx.fillStyle = "#3ed598";
+      ctx.fillRect(st.x-8-i*14, st.y+16, 11, 9);
+      ctx.strokeStyle = "#0a1f16"; ctx.lineWidth = 1;
+      ctx.strokeRect(st.x-8-i*14, st.y+16, 11, 9);
+    }
+    // 名称
+    ctx.fillStyle = "#9fb2cc"; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(st.name, st.x, st.y+38);
+  }
+
+  // 粒子
+  for(const p of particles){
+    ctx.globalAlpha = Math.max(0, p.life/p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 暂停遮罩
+  if(S.paused && S.phase === "run"){
+    ctx.fillStyle = "rgba(8,13,25,.55)";
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 34px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("已暂停 · 空格继续", W/2, H/2);
+  }
+}
+
+// ======================= 主循环 =======================
+let lastT = performance.now();
+function loop(now){
+  const rawDt = Math.min(0.05, (now-lastT)/1000);
+  lastT = now;
+  if(S && S.phase === "run" && !S.paused){
+    const dt = rawDt * (S.fast ? 2 : 1);
+    S.time += dt;
+    spawnLogic(dt);
+    stationSpawnLogic(dt);
+    overloadLogic(dt);
+    if(S.phase === "run"){
+      rewardLogic();
+      timeAllowanceLogic(dt);
+      for(const r of S.routes){
+        for(const d of r.drones) updateDrone(r, d, dt);
+      }
+      updateHUD();
+    }
+  }
+  if(S){
+    for(let i=particles.length-1;i>=0;i--){
+      const p = particles[i];
+      p.life -= rawDt; p.x += p.vx*rawDt; p.y += p.vy*rawDt; p.vy += 60*rawDt;
+      if(p.life <= 0) particles.splice(i,1);
+    }
+    render();
+  }
+  requestAnimationFrame(loop);
+}
+
+// ======================= 启动 =======================
+newGame();
+setLayer(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
