@@ -357,6 +357,8 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 #unlock .unlockCard{padding-right:26px}
 #unlock .dialogX{right:8px;top:8px;width:34px;height:34px;font-size:19px}
 /* 模式说明弹窗 */
+.podChip{display:inline-block;margin-top:3px;border:2px solid var(--ink);background:var(--yellow);color:var(--ink);font:900 10px/1.4 "Microsoft YaHei";padding:0 5px;cursor:grab;user-select:none}
+.airRow.dropHot,.routeEntry.dropHot{outline:3px dashed var(--lotus);outline-offset:2px;background:var(--tint)}
 #droneKindBar{display:flex;align-items:center;gap:7px;padding:8px 14px;border-bottom:3px solid var(--ink);background:var(--paper);font-size:12px;font-weight:900}
 #droneKindBar[hidden]{display:none}
 #droneKindBar>span{margin-right:4px;color:#4d4a44}
@@ -424,7 +426,7 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 <div id="intro" class="overlay introBox"><div class="modal"><canvas id="briefArt" class="briefArt" width="620" height="150" aria-hidden="true"></canvas><div class="briefBody"><h1>选择班次</h1><div class="modeRow"><button id="btnStart" disabled>载入校图…</button><button id="freeStart" disabled>南开的一天 · 无限模式</button></div></div></div></div>
 <div id="gameover" class="overlay hidden"><div class="modal"><h1 id="goTitle">本次值班结束</h1><p id="goReason"></p><div id="statGrid"></div><div id="goPayout"></div><div class="goBtns three"><button id="goShop" class="big">去商店</button><button id="goArchive" class="big">荣誉墙</button><button class="big" onclick="location.reload()">再来一局</button></div></div></div></section>
 <footer class="strip"><span>空域</span><div id="layerBtns" class="layers"></div><div id="drawStatus"></div><button id="finish" hidden>完成航线</button></footer></div></main></div>
-<section id="dispatch" hidden aria-labelledby="dispatchTitle"><header class="dispatchHead"><h1 id="dispatchTitle">无人机调度</h1><button id="backToMap">← 返回航图</button></header><p class="dispatchNote">调度期间暂停计时。点「调派」选择去向，执飞中的飞机将在下一次停靠交货后改派。</p><div class="manifest"><section class="airframes"><h2>机队名册 <small id="manifestCount"></small></h2><div id="airRows"></div></section><section class="lineBook"><h2>执飞航线</h2><div id="routeEntries"></div></section></div><p id="dispatchFeedback" class="dispatchNote" role="status"></p></section>
+<section id="dispatch" hidden aria-labelledby="dispatchTitle"><header class="dispatchHead"><h1 id="dispatchTitle">无人机调度</h1><button id="backToMap">← 返回航图</button></header><p class="dispatchNote">调度期间暂停计时。点「调派」选择去向，或把机名册拖到航线、把「吊舱」徽标拖到另一架无人机。执飞中的飞机将在下一次停靠交货后改派。</p><div class="manifest"><section class="airframes"><h2>机队名册 <small id="manifestCount"></small></h2><div id="airRows"></div></section><section class="lineBook"><h2>执飞航线</h2><div id="routeEntries"></div></section></div><p id="dispatchFeedback" class="dispatchNote" role="status"></p></section>
 <dialog id="eventCard" aria-labelledby="eventTitle" aria-describedby="eventMessage"><header><strong>调度通报</strong><span id="eventDuration"></span><button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header><div class="eventBody"><svg id="eventIcon" viewBox="0 0 96 66" aria-hidden="true"></svg><div><h2 id="eventTitle"></h2><b id="eventPlace"></b></div></div><p id="eventMessage"></p><form method="dialog"><button id="eventContinue" class="big">继续调度 ↗</button></form></dialog>
 <dialog id="reward" aria-label="补给"><section id="rewardPick"><header class="supplyHead"><h2>补给</h2><span id="milestoneValue"></span></header><div id="rwChoices" class="choices"></div></section>
 <section id="rewardReceipt" hidden><canvas id="wonArt" width="720" height="408" aria-hidden="true"></canvas><div class="receiptBody"><h2 id="wonName" aria-live="polite"></h2><p id="wonDetail"></p><button id="claimContinue" class="big"></button></div></section></dialog>
@@ -516,6 +518,7 @@ let particles = [];
 let hoverSt = null;
 let drawing = null;   // {stations:[], layer, extend?}
 let dragCtx = null;   // 段拖拽插入：{route, idx, mouse, hoverSt, sx, sy, moved}
+let droneDrag = null; // 无人机拖拽改派：{drone, mouse, target, moved}
 let didDrag = false;  // 拖拽后抑制随后的 click 事件
 let curLayer = 0;
 
@@ -1134,6 +1137,18 @@ function stationAt(p){
   return best;
 }
 
+function droneAt(p){
+  let best=null,bd=18;
+  for(const d of S.fleet){
+    if(!d.route)continue;
+    const q=dronePos(d,d.route),pad=padOffset(d.route,d);
+    const h=d.job?1.5:1;
+    const dd=Math.hypot(p.x-(q.x+pad.x),p.y-(q.y+pad.y-h));
+    if(dd<bd){bd=dd;best=d}
+  }
+  return best;
+}
+
 function routeAt(p){
   for(const r of S.routes){
     const pts = routePts(r);
@@ -1187,6 +1202,14 @@ cv.addEventListener("mousemove", e=>{
   if(!S) return;
   const p = canvasPos(e);
   hoverSt = stationAt(p);cv.title=stationTip(hoverSt);
+  if(droneDrag){
+    droneDrag.mouse=p;
+    if(!droneDrag.moved && Math.hypot(p.x-droneDrag.sx, p.y-droneDrag.sy)>6) droneDrag.moved=true;
+    const r=routeAt(p);
+    droneDrag.target=r&&r!==droneDrag.drone.route?r:null;
+    cv.style.cursor="grabbing";
+    return;
+  }
   if(dragCtx){
     dragCtx.mouse = p;
     dragCtx.hoverSt = hoverSt;
@@ -1204,6 +1227,8 @@ cv.addEventListener("mousedown", e=>{
   if(!S || S.phase!=="run" || S.paused) return;
   if(drawing || S.pending || menuCtx) return;
   const p = canvasPos(e);
+  const hitDrone = droneAt(p);
+  if(hitDrone){ droneDrag = {drone:hitDrone, mouse:p, sx:p.x, sy:p.y, target:null, moved:false}; cv.style.cursor="grabbing"; return; }
   if(stationAt(p)) return;               // 站点交互优先
   const r = routeAt(p);
   if(!r) return;
@@ -1219,7 +1244,20 @@ cv.addEventListener("mousedown", e=>{
 });
 
 cv.addEventListener("mouseup", e=>{
-  if(e.button!==0 || !dragCtx) return;
+  if(e.button!==0) return;
+  if(droneDrag){
+    const dd=droneDrag;droneDrag=null;
+    if(!dd.moved)return;
+    didDrag=true;
+    if(dd.drone.cargo.length){toast("载货中，先停靠交货再改派","warn");return}
+    if(dd.target&&dd.target!==dd.drone.route){
+      assignAircraft(dd.drone,dd.target);
+      toast(dd.drone.id+" 已改派至航线 "+dd.target.id,"good");
+      updateHUD();
+    }
+    return;
+  }
+  if(!dragCtx) return;
   const ctx = dragCtx;
   dragCtx = null;
   if(!ctx.moved) return;                 // 视为普通点击，不处理
@@ -2089,6 +2127,34 @@ function showManifest(focusId){
    row.querySelector('.currentDuty span').textContent=routeLabel(d.route);
    row.querySelector('.currentDuty small').textContent=repairLeft(d)?'检修中 · '+Math.ceil(repairLeft(d))+' 秒':d.order?'交接后 → '+routeLabel(d.order.target):'载货 '+d.cargo.length+' / '+droneCapacity(d)+' 件'+(d.pods?' · 吊舱 '+d.pods:'');
    const c=row.querySelector('canvas').getContext('2d');paintAircraft(c,64,43,-.27,d.kind,'#59425b',.5,!!d.cargo.length,3.2,undefined,d.pods||0);
+   row.draggable=true;row.dataset.drone=d.id;
+   row.addEventListener('dragstart',e=>{
+     if(e.target.classList.contains('podChip'))return;
+     e.dataTransfer.setData('text/plain',JSON.stringify({type:'drone',id:d.id}));
+     e.dataTransfer.effectAllowed='move';
+   });
+   if(d.pods){
+     const chip=document.createElement('span');chip.className='podChip';chip.textContent='吊舱 ×'+d.pods;
+     chip.draggable=true;chip.title='拖到另一架无人机可转移吊舱';
+     chip.addEventListener('dragstart',e=>{
+       e.stopPropagation();
+       e.dataTransfer.setData('text/plain',JSON.stringify({type:'pod',id:d.id}));
+       e.dataTransfer.effectAllowed='move';
+     });
+     row.querySelector('.currentDuty').append(chip);
+   }
+   row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('dropHot')});
+   row.addEventListener('dragleave',()=>row.classList.remove('dropHot'));
+   row.addEventListener('drop',e=>{
+     e.preventDefault();row.classList.remove('dropHot');
+     let data=null;try{data=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(err){}
+     if(!data||data.type!=='pod'||data.id===d.id)return;
+     const from=S.fleet.find(x=>x.id===data.id);
+     if(!from||!from.pods)return;
+     if(from.cargo.length>droneCapacity(from)-3){toast(from.id+' 载货超过移除吊舱后的上限，先卸货','warn');return}
+     from.pods--;d.pods=(d.pods||0)+1;
+     toast('吊舱已转移到 '+d.id,'good');showManifest();updateHUD();
+   });
    const change=row.querySelector('button');change.id='assign-'+d.id;change.textContent='调派 ↗';change.setAttribute('aria-label','调派 '+d.id);change.setAttribute('aria-expanded','false');
    change.disabled=!S.routes.length||S.phase!=='run'||repairLeft(d)>0;
    change.onclick=()=>{
@@ -2112,7 +2178,18 @@ rows.append(row);
    const el=document.createElement('div');el.className='routeEntry';el.innerHTML='<b></b><p></p><p></p>';
    const title=el.firstChild;title.style.borderColor=routeColor(r);title.textContent=routeLabel(r)+' · '+LAYERS[r.layer].name;
    el.children[1].textContent=r.stations.map(st=>st.name).join(' → ')+(r.loop?' ↻':'');
-   el.lastChild.textContent=r.drones.length?r.drones.map(d=>d.id).join('、'):'待派机';entries.append(el);
+   el.lastChild.textContent=r.drones.length?r.drones.map(d=>d.id).join('、'):'待派机';
+   el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('dropHot')});
+   el.addEventListener('dragleave',()=>el.classList.remove('dropHot'));
+   el.addEventListener('drop',e=>{
+     e.preventDefault();el.classList.remove('dropHot');
+     let data=null;try{data=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(err){}
+     if(!data||data.type!=='drone')return;
+     const d=S.fleet.find(x=>x.id===data.id);if(!d)return;
+     orderAircraft(d,r);showManifest();updateHUD();
+     setLabel('dispatchFeedback',d.id+(d.order?' 交接后转为 ':' 当前为 ')+routeLabel(r));
+   });
+   entries.append(el);
  }
  if(focusId)byId(focusId)?.focus();
 }
@@ -2922,6 +2999,19 @@ function render(){
   for(const route of S.routes){
     const col=routeColor(route);
     for(const drone of route.drones)paintFlyingDrone(route,drone,col);
+  }
+  if(droneDrag&&droneDrag.moved){
+    const dd=droneDrag;
+    if(dd.target){
+      const pts=routePts(dd.target);ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle=routeColor(dd.target);
+      ctx.lineWidth=9;ctx.lineJoin="round";ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+      if(dd.target.loop)ctx.closePath();ctx.stroke();ctx.restore();
+    }
+    ctx.save();ctx.globalAlpha=.9;
+    paintAircraft(ctx,dd.mouse.x,dd.mouse.y-2,-.2,dd.drone.kind,'#a13266',S.time*4,false,1.8);
+    ctx.restore();
+    ctx.fillStyle="#141018";ctx.font="bold 10px Microsoft YaHei";ctx.textAlign="center";
+    ctx.fillText(dd.target?"松手改派 → 航线 "+dd.target.id:"拖到航线上改派",dd.mouse.x,dd.mouse.y+22);
   }
   // 站点
   for(const st of S.stations){
