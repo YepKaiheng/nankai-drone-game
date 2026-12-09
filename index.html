@@ -344,6 +344,28 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 }
 .previewBadge{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 #00000033;padding:5px 12px;font-size:12px;font-weight:900;white-space:nowrap;pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){.previewBadge{font-size:10px;padding:4px 8px;bottom:6px;white-space:normal;text-align:center}}
+/* ===== 皮肤解锁弹窗 ===== */
+#unlock{width:min(640px,94vw);max-width:94vw;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+#unlock::backdrop{background:rgba(14,9,19,.74)}
+#unlock[open]{display:block}
+.unlockRays{position:absolute;left:-30%;top:-30%;width:160%;height:160%;background:repeating-conic-gradient(from 0deg,var(--accent-light) 0 7deg,transparent 7deg 19deg);opacity:.14;animation:raySpin 18s linear infinite;pointer-events:none;border-radius:50%}
+.unlockCard{position:relative;background:var(--paper);border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:18px 22px 16px;text-align:center;animation:unlockPop .4s cubic-bezier(.2,1.35,.4,1);overflow:hidden}
+.unlockCard:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.55) 47%,transparent 60%);transform:translateX(-130%);animation:sheen 2.6s .4s ease-in-out infinite;pointer-events:none}
+.unlockKicker{display:inline-block;background:var(--lotus);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:11px;font-weight:900;letter-spacing:2px;padding:3px 10px;transform:rotate(-2deg)}
+#unlock h2{margin:10px 0 0;font-size:30px;letter-spacing:-1px}
+#unlockDesc{margin:5px 0 0;font-size:12px;color:#4d4a44;line-height:1.6}
+.unlockStage{margin:10px auto 0;border:3px solid var(--ink);background:#fbf7ff;overflow:hidden}
+#unlockArt{display:block;width:100%;height:auto}
+.unlockMeta{display:flex;justify-content:center;gap:9px;margin-top:9px;font-size:11px;font-weight:900}
+.unlockMeta span{border:2px solid var(--ink);padding:1px 8px;background:var(--tint)}
+.unlockBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.unlockBtns .big{margin:0;width:100%}
+.confetti{position:fixed;top:-14px;width:9px;height:13px;z-index:70;pointer-events:none;animation:confFall linear forwards}
+@keyframes raySpin{to{transform:rotate(360deg)}}
+@keyframes unlockPop{0%{transform:scale(.82) rotate(-2deg);opacity:0}70%{transform:scale(1.02) rotate(.4deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes sheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
+@keyframes confFall{to{transform:translateY(108vh) rotate(560deg);opacity:.85}}
+@media(max-width:700px){#unlock h2{font-size:22px}.unlockBtns{grid-template-columns:1fr}}
 </style>
 <div id="wrap"><header class="head"><div class="mast"><h1 class="brand"><svg viewBox="0 0 280 66" role="img" aria-label="南开空运" xmlns="http://www.w3.org/2000/svg"><title>南开空运</title>
 <g fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="bevel" stroke-linecap="square">
@@ -393,6 +415,17 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 <section class="archHonors"><h3>荣誉墙 <small id="honorCount"></small></h3><div id="honorWall" class="honorWall"></div></section>
 </div>
 <footer class="shopFoot"><span>奖章按累计运送、单局得分、单局效率与值班次数点亮，永久保留。</span><span id="archBest"></span></footer>
+</dialog>
+<dialog id="unlock" aria-labelledby="unlockName">
+  <div class="unlockRays" aria-hidden="true"></div>
+  <div class="unlockCard">
+    <span class="unlockKicker">NEW SKIN · 已解锁</span>
+    <h2 id="unlockName">皮肤</h2>
+    <p id="unlockDesc"></p>
+    <div class="unlockStage"><canvas id="unlockArt" width="600" height="320" aria-hidden="true"></canvas></div>
+    <div class="unlockMeta"><span id="unlockKind"></span><span id="unlockValue"></span></div>
+    <div class="unlockBtns"><button id="unlockEquip" class="big">立即装备</button><button id="unlockClose">先收下</button></div>
+  </div>
 </dialog>
 <script>
 // ======================= 基础 =======================
@@ -1405,15 +1438,23 @@ const HOME_SKINS=[
   {id:"qingzhu",name:"青竹",price:600,desc:"竹青配米白，食堂和操场都清爽一档。",vars:{"--lotus":"#1f7a55","--lotus-deep":"#115238","--accent-light":"#cdebdc","--tint":"#eef8f1","--yellow":"#d9edb4","--lime":"#e9f7d4"}},
   {id:"haihe",name:"海河",price:900,desc:"海河蓝叠浅蓝，像傍晚的水面。",vars:{"--lotus":"#1f4f9e","--lotus-deep":"#12356e","--accent-light":"#d3e4ff","--tint":"#eef4ff","--yellow":"#9fd9ff","--lime":"#dff1ff"}},
   {id:"xiaoqing",name:"校庆",price:900,desc:"朱红配鎏金，校庆日的大礼堂。",vars:{"--lotus":"#b3261e","--lotus-deep":"#7c1712","--accent-light":"#ffe0d6","--tint":"#fff2ea","--yellow":"#ffcf70","--lime":"#ffe9c2"}},
-  {id:"yehang",name:"夜航",price:1200,desc:"近黑机库 + 荧光青仪表，夜班专用。",vars:{"--lotus":"#16121c","--lotus-deep":"#0a0810","--accent-light":"#d9c9ff","--tint":"#efe6ff","--yellow":"#7ef0e8","--lime":"#c9fbf6","--ink":"#0d0a12","--paper":"#fffdf7"}}
+  {id:"yehang",name:"夜航",price:1200,desc:"近黑机库 + 荧光青仪表，夜班专用。",vars:{"--lotus":"#16121c","--lotus-deep":"#0a0810","--accent-light":"#d9c9ff","--tint":"#efe6ff","--yellow":"#7ef0e8","--lime":"#c9fbf6","--ink":"#0d0a12","--paper":"#fffdf7"}},
+  {id:"yinxing",name:"银杏",price:900,desc:"银杏黄配米纸，秋日主楼前的颜色。",vars:{"--lotus":"#9a6a12","--lotus-deep":"#6b4806","--accent-light":"#f6e3b0","--tint":"#fdf6e3","--yellow":"#e8c15a","--lime":"#f7ecd0"}},
+  {id:"qingci",name:"青瓷",price:900,desc:"青瓷釉色，安静清爽的一套。",vars:{"--lotus":"#3f7d74","--lotus-deep":"#28544e","--accent-light":"#d9efe9","--tint":"#eef8f5","--yellow":"#bfe3da","--lime":"#e6f5f0"}},
+  {id:"muyun",name:"暮云",price:1200,desc:"暮云靛蓝 + 浅紫，黄昏收班时最好看。",vars:{"--lotus":"#4b4a8f","--lotus-deep":"#2f2e63","--accent-light":"#dcd9f7","--tint":"#f0eefe","--yellow":"#b9b4f0","--lime":"#e6e3fc"}}
 ];
 const DRONE_SKINS=[
   {id:"classic",name:"原色机",price:0,desc:"出厂涂装：米白机身，航线色背条。",style:"classic",body:null},
   {id:"tech",name:"赛博信标",price:500,desc:"深蓝机身 + 荧光青电路、信号天线，夜里最亮的一架。",style:"tech",body:"#16233f",edge:"#3ef2ff",cockpit:"#9ff8ff"},
   {id:"cute",name:"胖头鱼",price:500,desc:"圆滚滚奶油机身、鱼鳍和腮红，载重也卖萌。",style:"cute",body:"#fff1d2",edge:"#8a6a4a",cockpit:"#ffb0c8"},
+  {id:"panda",name:"熊猫号",price:800,desc:"黑白团子机身、黑眼圈加圆耳朵，南开动物园限定。",style:"panda",body:"#fffdf6",edge:"#2a2420",cockpit:"#2a2420"},
   {id:"ghost",name:"幽灵",price:700,desc:"半透明白 + 荧光线，像夜里飘过的一盏灯。",style:"ghost",body:"rgba(252,250,255,.72)",edge:"#9fd8ff",cockpit:"#d9fbff"},
+  {id:"haitang",name:"海棠号",price:600,desc:"海棠粉机身，机背一朵五瓣海棠。",style:"haitang",body:"#f6c6da",edge:"#b34a72",cockpit:"#8a2f52"},
+  {id:"yinxing",name:"银杏号",price:600,desc:"米纸机身 + 金色银杏叶，秋天限定。",style:"ginkgo",body:"#f3e8cf",edge:"#a97c1e",cockpit:"#7a5a12"},
+  {id:"koi",name:"锦鲤号",price:800,desc:"白鳞机身、朱红斑纹，马蹄湖里捞出来的。",style:"koi",body:"#fff8ef",edge:"#d1531f",cockpit:"#2c3a44"},
+  {id:"paper",name:"纸飞机",price:500,desc:"折纸机身与折痕，最轻的一款涂装。",style:"paper",body:"#ffffff",edge:"#8a94a0",cockpit:"#cfd8e2"},
   {id:"lotus",name:"紫莲号",price:800,desc:"南开限定：五瓣莲纹 + 鎏金描边，校花涂装。",style:"lotus",body:"#7b2a9e",edge:"#e8c15a",cockpit:"#f3dcff"},
-  {id:"nku",name:"校徽号",price:800,desc:"南开限定：青莲紫机身，机背八角校徽星。",style:"nku",body:"#4b1d6b",edge:"#e8c15a",cockpit:"#fff6d8"},
+  {id:"nku",name:"校徽号",price:900,desc:"南开限定：照校徽复刻的双圈圆章 + 八角星 + 篆体「南开」。",style:"nku",body:"#4b1d6b",edge:"#e8c15a",cockpit:"#fff6d8"},
   {id:"rainbow",name:"虹光",price:1100,desc:"彩虹渐变机身，飞行时不断变色。",style:"rainbow",body:"rainbow",edge:"#3f2a55",cockpit:"#fffdf2"}
 ];
 const ITEMS=[
@@ -1596,7 +1637,7 @@ function homeCard(s){
   else{btn.textContent="购买 · "+s.price;btn.disabled=META.credits<s.price;btn.onclick=()=>{
     if(!spend(s.price)){toast("积分不够，再跑一局吧","warn");return}
     if(!META.ownedHome.includes(s.id))META.ownedHome.push(s.id);
-    applyHomeSkin(s.id);saveMeta();refreshCredits();renderShop("home");toast("解锁并换上「"+s.name+"」","good")}}
+    saveMeta();refreshCredits();renderShop("home");showUnlock("home",s)}}
   el.append(btn);return el;
 }
 function droneCard(s){
@@ -1612,7 +1653,7 @@ function droneCard(s){
   else{btn.textContent="购买 · "+s.price;btn.disabled=META.credits<s.price;btn.onclick=()=>{
     if(!spend(s.price)){toast("积分不够，再跑一局吧","warn");return}
     if(!META.ownedDrone.includes(s.id))META.ownedDrone.push(s.id);
-    META.drone=s.id;saveMeta();refreshCredits();renderShop("drone");toast("解锁并换装「"+s.name+"」","good")}}
+    saveMeta();refreshCredits();renderShop("drone");showUnlock("drone",s)}}
   el.append(btn);return el;
 }
 var pvs;
@@ -1674,6 +1715,78 @@ byId("archive").addEventListener("close",()=>{
   if(archPausedRun&&S&&S.phase==="run"){S.paused=false;archPausedRun=false;if(typeof lastT!=="undefined")lastT=performance.now();updateHUD()}
   refreshCredits();
 });
+// —— 皮肤解锁动画 ——
+let unlockRAF=0,unlockKind=null,unlockSkin=null;
+function clearConfetti(){for(const el of document.querySelectorAll("#unlock .confetti"))el.remove()}
+function spawnConfetti(){
+  clearConfetti();
+  const dlg=byId("unlock"),colors=["#6d1b8f","#e6ccf6","#ffd84d","#ff7ab8","#fffdf7","#d9b8ef"];
+  for(let i=0;i<30;i++){
+    const s=document.createElement("span");s.className="confetti";
+    s.style.left=(Math.random()*100)+"%";
+    s.style.background=colors[i%colors.length];
+    s.style.animationDuration=(1.6+Math.random()*1.5)+"s";
+    s.style.animationDelay=(Math.random()*.55)+"s";
+    if(i%3===0)s.style.borderRadius="50%";
+    if(i%4===0)s.style.height="8px";
+    dlg.appendChild(s);
+  }
+}
+function drawUnlockArt(t){
+  const cv=byId("unlockArt"),g=cv.getContext("2d");
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+  const bg=g.createRadialGradient(cv.width/2,cv.height*.52,30,cv.width/2,cv.height*.52,cv.width*.6);
+  bg.addColorStop(0,"#ffffff");bg.addColorStop(1,"#f2e7fb");
+  g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);
+  g.save();g.strokeStyle="rgba(109,27,143,.16)";g.lineWidth=2;
+  for(let i=0;i<4;i++){g.beginPath();g.ellipse(cv.width/2,cv.height*.62,90+i*46,28+i*15,0,0,Math.PI*2);g.stroke()}
+  g.restore();
+  if(unlockKind==="drone"){
+    const skin=DRONE_SKINS.find(s=>s.id===unlockSkin.id)||DRONE_SKINS[0];
+    g.save();g.translate(cv.width/2,cv.height/2-2);g.rotate(Math.sin(t*.9)*.05);
+    paintAircraft(g,0,Math.sin(t*2)*7,-.1+Math.sin(t*.8)*.18,"normal","#a13266",t*5,true,9.4,skin);
+    g.restore();
+  }else{
+    const sk=homeSkinOf(unlockSkin.id);
+    const col=k=>sk.vars[k]||THEME_DEFAULT[k];
+    g.save();g.translate(cv.width/2-160,cv.height/2-96);g.rotate(Math.sin(t*.8)*.012);
+    g.fillStyle=col("--paper");g.fillRect(0,0,320,192);
+    g.strokeStyle="#141018";g.lineWidth=4;g.strokeRect(0,0,320,192);
+    g.fillStyle=col("--lotus");g.fillRect(0,0,320,48);
+    g.fillStyle=col("--paper");g.fillRect(12,12,120,12);
+    g.fillStyle=col("--accent-light");g.fillRect(140,12,60,12);
+    g.fillStyle=col("--tint");g.fillRect(12,62,140,74);
+    g.fillStyle=col("--accent-light");g.fillRect(164,62,144,74);
+    g.fillStyle=col("--yellow");g.fillRect(12,148,96,32);
+    g.fillStyle="#141018";g.fillRect(120,148,188,32);
+    g.fillStyle=col("--lotus-deep");g.fillRect(24,84,116,10);g.fillRect(24,102,80,10);
+    g.fillStyle=col("--paper");g.font="900 12px sans-serif";g.fillText("SKIN",34,169);
+    g.restore();
+  }
+}
+function showUnlock(kind,skin){
+  unlockKind=kind;unlockSkin=skin;
+  byId("unlockName").textContent=skin.name;
+  byId("unlockDesc").textContent=skin.desc;
+  byId("unlockKind").textContent=kind==="home"?"主页皮肤":"飞机涂装";
+  byId("unlockValue").textContent="价值 "+(skin.price||0)+" 积分";
+  byId("unlockEquip").textContent=kind==="home"?"立即换上":"立即换装";
+  spawnConfetti();
+  const d=byId("unlock");if(!d.open)d.showModal();
+  cancelAnimationFrame(unlockRAF);
+  const loop=ts=>{drawUnlockArt(ts/1000);unlockRAF=requestAnimationFrame(loop)};
+  unlockRAF=requestAnimationFrame(loop);
+}
+function closeUnlock(){const d=byId("unlock");if(d.open)d.close()}
+byId("unlockClose").onclick=closeUnlock;
+byId("unlockEquip").onclick=()=>{
+  if(unlockKind==="home")applyHomeSkin(unlockSkin.id);else META.drone=unlockSkin.id;
+  saveMeta();refreshCredits();
+  if(byId("shop").open)renderShop(shopTab);
+  toast(unlockKind==="home"?"已换上「"+unlockSkin.name+"」":"机队已换装「"+unlockSkin.name+"」","good");
+  closeUnlock();
+};
+byId("unlock").addEventListener("close",()=>{cancelAnimationFrame(unlockRAF);unlockRAF=0;clearConfetti()});
 byId("shopClose").onclick=closeShop;
 for(const b of document.querySelectorAll("#shopTabs button"))b.onclick=()=>renderShop(b.dataset.tab);
 // —— 道具卡 ——
@@ -2035,7 +2148,7 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
   const ax=heavy?10:fast?8:7,ay=heavy?8:fast?7:8;
   const motors=[[-ax,-ay],[-ax,ay],[ax,-ay],[ax,ay]];
   if(heavy)motors.push([0,-ay-2],[0,ay+2]);
-  const ghost=style==="ghost",cute=style==="cute",tech=style==="tech";
+  const ghost=style==="ghost",cute=style==="cute"||style==="panda",tech=style==="tech";
   const base=skin.body==="rainbow"?"#c95a8f":(skin.body||(fast?"#e7eef0":"#f4edda"));
   const edge=skin.edge||"#3f4d48";
   const cockpit=skin.cockpit||"#4d6468";
@@ -2076,17 +2189,31 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
     line(-5,-3,-5,3.8,"#6e5334",1);line(2,-3.2,2,3.8,"#6e5334",1);line(-6.9,.4,6.9,.4,"#6e5334",.65);
   }
   if(cute){
-    // 圆胖机身 + 鱼鳍 + 表情
-    poly([[-6.2,-1.2],[-10.8,-4.1],[-6.9,1.5]],bodyFill,bodyEdge,1);
-    poly([[-6.2,1.2],[-10.8,4.1],[-6.9,-1.5]],bodyFill,bodyEdge,1);
-    disk(0,0,fast?6.7:7.7,fast?5.7:6.7,bodyFill);
-    ring(0,0,fast?6.7:7.7,fast?5.7:6.7,bodyEdge,1.05);
-    disk(1.2,-3.6,1.4,.8,"rgba(214,96,146,.4)");
-    disk(1.2,3.6,1.4,.8,"rgba(214,96,146,.4)");
-    for(const s of [-1,1]){disk(3.5,s*2.2,1.15,1.15,"#2a2026");disk(3.85,s*2.2+.25,.38,.38,"#fff")}
-    c.beginPath();c.arc(4.1,0,1.5,-.95,.95);c.strokeStyle="#8a4a5c";c.lineWidth=.7;c.lineCap="round";c.stroke();
-    ring(0,0,9.3,7.7,routeColor,1.05);
-    disk(-6.9,0,1.2,1.2,routeColor);
+    if(style==="panda"){
+      // 熊猫：圆身 + 黑耳 + 黑眼圈 + 鼻头
+      disk(-3.9,-5.1,2.35,2.35,"#2a2420");disk(-3.9,5.1,2.35,2.35,"#2a2420");
+      disk(-3.9,-5.1,1.15,1.15,"#4a4038");disk(-3.9,5.1,1.15,1.15,"#4a4038");
+      disk(0,0,fast?6.8:7.8,fast?5.8:6.8,bodyFill);
+      ring(0,0,fast?6.8:7.8,fast?5.8:6.8,bodyEdge,1.05);
+      disk(3.1,-2.2,1.65,1.5,"#2a2420");disk(3.1,2.2,1.65,1.5,"#2a2420");
+      disk(3.5,-2.15,.55,.55,"#fff");disk(3.5,2.25,.55,.55,"#fff");
+      disk(4.9,0,.75,.55,"#2a2420");
+      c.beginPath();c.arc(4.7,0,1.05,-.55,.55);c.strokeStyle="#2a2420";c.lineWidth=.6;c.stroke();
+      ring(0,0,9.4,7.8,routeColor,1.05);
+      disk(-7,0,1.15,1.15,routeColor);
+    }else{
+      // 胖头鱼：圆身 + 鱼鳍 + 表情
+      poly([[-6.2,-1.2],[-10.8,-4.1],[-6.9,1.5]],bodyFill,bodyEdge,1);
+      poly([[-6.2,1.2],[-10.8,4.1],[-6.9,-1.5]],bodyFill,bodyEdge,1);
+      disk(0,0,fast?6.7:7.7,fast?5.7:6.7,bodyFill);
+      ring(0,0,fast?6.7:7.7,fast?5.7:6.7,bodyEdge,1.05);
+      disk(1.2,-3.6,1.4,.8,"rgba(214,96,146,.4)");
+      disk(1.2,3.6,1.4,.8,"rgba(214,96,146,.4)");
+      for(const s of [-1,1]){disk(3.5,s*2.2,1.15,1.15,"#2a2026");disk(3.85,s*2.2+.25,.38,.38,"#fff")}
+      c.beginPath();c.arc(4.1,0,1.5,-.95,.95);c.strokeStyle="#8a4a5c";c.lineWidth=.7;c.lineCap="round";c.stroke();
+      ring(0,0,9.3,7.7,routeColor,1.05);
+      disk(-6.9,0,1.2,1.2,routeColor);
+    }
   }else{
     const body=fast?[[-8.4,-2],[-3,-4.2],[4,-3.4],[10.2,0],[4,3.4],[-3,4.2],[-8.4,2]]:
       heavy?[[-6,-3.9],[3,-4.1],[6.2,-2],[6.2,2],[2,4.1],[-6,3.9]]:[[-6.2,-2.9],[-2,-4.2],[4,-3.5],[7.2,0],[4,3.5],[-2,4.2],[-6.2,2.9]];
@@ -2117,6 +2244,31 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
       ring(0,0,6.4,5.1,"rgba(255,255,255,.55)",.6);
     }else if(style==="rainbow"){
       disk(3.2,-2.3,.85,.85,"#fff");disk(-3.4,2.6,.7,.7,"#fffdf2");disk(-4.2,-2,.6,.6,"#fff9cf");
+    }else if(style==="haitang"){
+      for(let i=0;i<5;i++){
+        const a=-Math.PI/2+i*2*Math.PI/5;
+        c.save();c.translate(-2.6,0);c.rotate(a);
+        c.beginPath();c.ellipse(0,-2.1,1.45,2.2,0,0,Math.PI*2);
+        c.fillStyle="rgba(255,240,246,.95)";c.fill();c.strokeStyle="#c25a7e";c.lineWidth=.5;c.stroke();c.restore();
+      }
+      disk(-2.6,0,1.15,1.15,"#f2b23c");
+    }else if(style==="ginkgo"){
+      c.save();c.translate(-2.6,0);c.rotate(-.25);
+      c.beginPath();c.moveTo(0,.6);c.quadraticCurveTo(-1.2,-2.4,-3.4,-1.6);c.quadraticCurveTo(-1.8,-4.6,0,-4.2);
+      c.quadraticCurveTo(1.8,-4.6,3.4,-1.6);c.quadraticCurveTo(1.2,-2.4,0,.6);
+      c.closePath();c.fillStyle="rgba(232,193,90,.95)";c.fill();c.strokeStyle="#9a6a12";c.lineWidth=.5;c.stroke();
+      line(0,.6,0,-3.6,"#9a6a12",.35);c.restore();
+    }else if(style==="koi"){
+      disk(-3.6,-1.6,1.7,1.2,"#e8622d");disk(-1.2,1.8,1.5,1.1,"#e8622d");disk(-4.6,1.9,.9,.7,"#e8622d");
+      disk(-1.2,-0.6,.55,.55,"#e8622d");
+      for(const [sx,sy] of [[-3.4,0],[-2.2,-1.6],[-1.6,.9]]){c.beginPath();c.arc(sx,sy,1.25,.6,2.4);c.strokeStyle="rgba(209,83,31,.45)";c.lineWidth=.35;c.stroke()}
+      disk(-5.2,-.9,.5,.5,"#f2c14e");
+    }else if(style==="paper"){
+      line(-4.6,-2.6,4.4,2.2,"#b9c2cc",.55);
+      line(-4.6,2.6,4.4,-2.2,"#b9c2cc",.55);
+      line(-4.6,-2.6,-4.6,2.6,"#c9d1da",.5);
+      line(4.4,0,-4.6,0,"#aab4bf",.45);
+      disk(4.4,0,.5,.5,"#8a94a0");
     }else if(style==="classic"){
       line(-4.6,-1.4,-2.6,-1.8,"#e6ddbd",.6);
     }
@@ -2139,12 +2291,20 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
     disk(-1.2,0,1.5,1.5,"#e8c15a");disk(-1.2,0,.65,.65,"#8a5a12");
   }
   if(style==="nku"){
-    disk(-1.8,0,4.4,4.4,"#f6ecff");
-    ring(-1.8,0,4.4,4.4,"#e8c15a",.9);
-    c.save();c.translate(-1.8,0);c.beginPath();
-    for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?1.55:3.6;const px=Math.cos(a)*r,py=Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}
-    c.closePath();c.fillStyle="#e8c15a";c.fill();c.strokeStyle="#a87d16";c.lineWidth=.5;c.stroke();c.restore();
-    for(let i=0;i<10;i++){const a=i*Math.PI/5,r=5.6;disk(-1.8+Math.cos(a)*r,Math.sin(a)*r,.35,.35,"rgba(232,193,90,.75)")}
+    // 照校徽复刻：白底双圈圆章 + 八角星 + 篆体「南开」+ 1919
+    disk(-1.9,0,4.75,4.75,"#fffdf7");
+    ring(-1.9,0,4.75,4.75,"#6d1b8f",.8);
+    ring(-1.9,0,4.05,4.05,"#6d1b8f",.38);
+    c.save();c.translate(-1.9,0);
+    c.beginPath();
+    for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?1.15:2.75;const px=Math.cos(a)*r,py=Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}
+    c.closePath();c.strokeStyle="#6d1b8f";c.lineWidth=.42;c.stroke();
+    disk(0,0,2.05,2.05,"#fffdf7");
+    c.fillStyle="#6d1b8f";c.font="1.95px SimSun,serif";c.textAlign="center";c.textBaseline="middle";
+    c.fillText("南开",0,.1);
+    c.font=".85px sans-serif";c.fillText("1919",0,3.5);
+    c.restore();
+    c.textBaseline="alphabetic";
   }
   // 货物
   if(loaded&&!cute){
