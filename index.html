@@ -210,8 +210,8 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 .fleetPanel #openDispatch:hover{background:#dcc0f2}
 #linePanel .free,#slotMeter .free{background:var(--lime)}
 #slotMeter i{border:1.5px solid var(--ink)}
-.busyPanel.urgent{background:#f0dcfa;border-left-color:var(--ink)}
-.progressPanel{background:#fbf5ff}
+.busyPanel.urgent{background:var(--tint);border-left-color:var(--ink)}
+.progressPanel{background:var(--tint)}
 .progressPanel .meter{border:2px solid var(--ink);height:9px}
 .modal,dialog,#choiceMenu{border:3px solid var(--ink);box-shadow:9px 9px 0 var(--ink)}
 .dispatchHead,.supplyHead,#help h2,#landmark header,#gameover h1{background:var(--lotus)}
@@ -243,12 +243,12 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 #shopTabs button[aria-selected="true"]{background:var(--lime)}
 #shopTabs button:hover{background:var(--yellow)}
 .shopGrid{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;overflow:auto;background:var(--paper);align-content:start}
-.shopCard{border:3px solid var(--ink);background:#fffef8;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;padding:10px}
-.shopCard.equipped{background:#f4e7fc}
-.shopCard .preview{height:76px;border:2px solid var(--ink);background:#fbf7ff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shopCard{border:3px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;padding:10px}
+.shopCard.equipped{background:var(--tint)}
+.shopCard .preview{height:76px;border:2px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .shopCard .preview canvas{display:block;width:100%;height:100%}
 .chips{display:flex;gap:5px;align-items:stretch}
-.chips i{display:block;width:24px;height:44px;border:2px solid var(--ink)}
+.chips i{display:block;width:22px;height:44px;border:2px solid var(--ink)}
 .shopCard h3{margin:9px 0 2px;font-size:17px;letter-spacing:-.3px}
 .shopCard p{margin:0;font-size:12px;color:#4d4a44;line-height:1.5;flex:1}
 .shopCard .price{font:900 15px Consolas,monospace;margin:9px 0 6px}
@@ -265,7 +265,7 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 .itemBtn .cnt{background:var(--ink);color:var(--yellow);font:900 12px Consolas,monospace;padding:0 5px;border:2px solid var(--ink);min-width:20px;text-align:center}
 .itemBtn.boostOn{background:var(--lime)}
 /* —— 结算 —— */
-#goPayout{margin:9px 0;padding:8px 10px;border:3px dashed var(--ink);background:#fbf5ff;font-weight:800;font-size:13px;line-height:1.6}
+#goPayout{margin:9px 0;padding:8px 10px;border:3px dashed var(--ink);background:var(--tint);font-weight:800;font-size:13px;line-height:1.6}
 .goBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
 .goBtns .big{margin:0;width:100%}
 .introWallet{margin:6px 0 0;font-size:12px;font-weight:800}
@@ -1339,14 +1339,14 @@ const byId=id=>document.getElementById(id);
 
 // ======================= 局外成长：积分 · 商店 · 皮肤 · 道具卡 =======================
 const META_KEY="nkair_meta_v1";
-const THEME_DEFAULT={"--lotus":"#6d1b8f","--lotus-deep":"#3d0850","--accent-light":"#e6ccf6","--tint":"#f4e9fb","--yellow":"#e6ccf6","--ink":"#141018","--paper":"#fffdf7"};
+const THEME_DEFAULT={"--lotus":"#6d1b8f","--lotus-deep":"#3d0850","--accent-light":"#e6ccf6","--tint":"#f4e9fb","--yellow":"#d9b8ef","--lime":"#f1e4fa","--ink":"#141018","--paper":"#fffdf7"};
 const HOME_SKINS=[
-  {id:"lotus",name:"紫莲",price:0,desc:"默认主题：紫莲主色 + 浅紫 + 纸白 + 墨黑。",vars:{}},
-  {id:"ouhe",name:"藕荷",price:600,desc:"更柔的藕荷紫，整体提亮一档。",vars:{"--lotus":"#a06ac0","--lotus-deep":"#6b3d86","--accent-light":"#f3e4fa","--tint":"#faf3fd"}},
-  {id:"xueqing",name:"雪青",price:900,desc:"冷调雪青，像冬天早班的天光。",vars:{"--lotus":"#8d7fc4","--lotus-deep":"#5a4e93","--accent-light":"#ece7fb","--tint":"#f6f3fd"}},
-  {id:"jiangzi",name:"绛紫",price:900,desc:"浓绛紫压深墨，色阶最重的一套。",vars:{"--lotus":"#50115f","--lotus-deep":"#2b0733","--accent-light":"#e9cff6","--tint":"#f7ecfc"}},
-  {id:"moye",name:"墨紫",price:1200,desc:"墨紫近黑的主色，白纸与浅紫点缀。",vars:{"--lotus":"#2b1336","--lotus-deep":"#150820","--accent-light":"#dcc0f2","--tint":"#efe4f8","--ink":"#0d0912","--paper":"#fffdf7"}},
-  {id:"yehang",name:"夜航",price:1200,desc:"夜班机库：近黑底 + 浅紫仪表光。",vars:{"--lotus":"#171019","--lotus-deep":"#080508","--accent-light":"#dcc0f2","--tint":"#eadff3","--ink":"#0b080e","--paper":"#fffdf7"}}
+  {id:"lotus",name:"紫莲",price:0,desc:"默认主题：干净的紫 + 浅紫 + 纸白 + 墨黑，不加杂色。",vars:{}},
+  {id:"haitang",name:"海棠",price:600,desc:"玫红主色、粉色面板，点缀一点迎春黄。",vars:{"--lotus":"#c2185b","--lotus-deep":"#8c0f3f","--accent-light":"#ffd3e4","--tint":"#fff0f5","--yellow":"#ffd84d","--lime":"#ffe9b8"}},
+  {id:"qingzhu",name:"青竹",price:600,desc:"竹青配米白，食堂和操场都清爽一档。",vars:{"--lotus":"#1f7a55","--lotus-deep":"#115238","--accent-light":"#cdebdc","--tint":"#eef8f1","--yellow":"#d9edb4","--lime":"#e9f7d4"}},
+  {id:"haihe",name:"海河",price:900,desc:"海河蓝叠浅蓝，像傍晚的水面。",vars:{"--lotus":"#1f4f9e","--lotus-deep":"#12356e","--accent-light":"#d3e4ff","--tint":"#eef4ff","--yellow":"#9fd9ff","--lime":"#dff1ff"}},
+  {id:"xiaoqing",name:"校庆",price:900,desc:"朱红配鎏金，校庆日的大礼堂。",vars:{"--lotus":"#b3261e","--lotus-deep":"#7c1712","--accent-light":"#ffe0d6","--tint":"#fff2ea","--yellow":"#ffcf70","--lime":"#ffe9c2"}},
+  {id:"yehang",name:"夜航",price:1200,desc:"近黑机库 + 荧光青仪表，夜班专用。",vars:{"--lotus":"#16121c","--lotus-deep":"#0a0810","--accent-light":"#d9c9ff","--tint":"#efe6ff","--yellow":"#7ef0e8","--lime":"#c9fbf6","--ink":"#0d0a12","--paper":"#fffdf7"}}
 ];
 const DRONE_SKINS=[
   {id:"classic",name:"原色机",price:0,desc:"出厂涂装：米白机身，航线色背条。",style:"classic",body:null},
@@ -1410,7 +1410,7 @@ function homeCard(s){
   const owned=META.ownedHome.includes(s.id),equipped=META.home===s.id,el=cardShell();
   if(equipped)el.classList.add("equipped");
   const pv=document.createElement("div");pv.className="preview";
-  pv.innerHTML='<div class="chips">'+["--lotus","--accent-light","--paper","--ink"].map(k=>'<i style="background:'+(s.vars[k]||THEME_DEFAULT[k])+'"></i>').join("")+"</div>";
+  pv.innerHTML='<div class="chips">'+["--lotus","--accent-light","--yellow","--paper","--ink"].map(k=>'<i style="background:'+(s.vars[k]||THEME_DEFAULT[k])+'"></i>').join("")+"</div>";
   el.append(pv);
   el.insertAdjacentHTML("beforeend","<h3>"+s.name+"</h3><p>"+s.desc+"</p><div class=\"price\">"+(s.price?"◈ "+s.price+" 积分":"免费")+"</div>");
   const btn=document.createElement("button");
@@ -1463,10 +1463,10 @@ function renderShop(tab){
   for(const c of body.querySelectorAll("canvas[data-skin]")){
     const skin=DRONE_SKINS.find(s=>s.id===c.dataset.skin)||DRONE_SKINS[0];
     const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
-    g.fillStyle="#fbf7ff";g.fillRect(0,0,c.width,c.height);
+    g.fillStyle="#fffdf7";g.fillRect(0,0,c.width,c.height);
     paintAircraft(g,c.width/2,c.height/2+.05,-.06,"normal","#a13266",.6,true,3.1,skin);
   }
-  byId("shopHint").textContent=tab==="item"?"道具卡在对局中显示在地图右下角，点一下立即使用（开局后生效）。":tab==="home"?"皮肤只在紫、浅紫、纸白、墨黑之间变化，随时可换回紫莲。":"每款涂装造型都不同：圆胖鱼身、电路天线、五瓣莲纹、校徽星……航线颜色保留在机身细节上。";
+  byId("shopHint").textContent=tab==="item"?"道具卡在对局中显示在地图右下角，点一下立即使用（开局后生效）。":tab==="home"?"紫莲保持干净的紫；其余五套各有自己的配色：海棠粉黄、青竹绿、海河蓝、校庆红金、夜航黑青。":"每款涂装造型都不同：圆胖鱼身、电路天线、五瓣莲纹、校徽星……航线颜色保留在机身细节上。";
   refreshCredits();
 }
 function openShop(){
