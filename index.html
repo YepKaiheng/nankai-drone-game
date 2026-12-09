@@ -428,7 +428,7 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 <dialog id="eventCard" aria-labelledby="eventTitle" aria-describedby="eventMessage"><header><strong>调度通报</strong><span id="eventDuration"></span><button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header><div class="eventBody"><svg id="eventIcon" viewBox="0 0 96 66" aria-hidden="true"></svg><div><h2 id="eventTitle"></h2><b id="eventPlace"></b></div></div><p id="eventMessage"></p><form method="dialog"><button id="eventContinue" class="big">继续调度 ↗</button></form></dialog>
 <dialog id="reward" aria-label="补给"><section id="rewardPick"><header class="supplyHead"><h2>补给</h2><span id="milestoneValue"></span></header><div id="rwChoices" class="choices"></div></section>
 <section id="rewardReceipt" hidden><canvas id="wonArt" width="720" height="408" aria-hidden="true"></canvas><div class="receiptBody"><h2 id="wonName" aria-live="polite"></h2><p id="wonDetail"></p><button id="claimContinue" class="big"></button></div></section></dialog>
-<dialog id="help"><h2>怎么调度<button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></h2><p><b>午班限时</b>　6 分钟内按指定站名送达，每件 1 分。鼠标停在站点上可看主要目的地。第 45 秒食堂爆单，全校陆续开站；满仓会错过新单。</p><p><b>自由值班</b>　从校园时间 06:30 开始，6 分钟走完 24 小时。早餐和晚餐食堂加单，11:00 至 13:30 的午餐最忙。17:00 起学活、体育馆逐渐繁忙，18:30 至 21:00 进入社团与夜训高峰。夜间单量回落，跨日继续经营。按形状送件。每分钟轮换临时禁飞、站点爆单、飞机检修。提前 12 秒预告，受影响航段或飞机将自动恢复。</p><p><b>开线</b>　开局有 3 张低空可用的航线许可。午班每 60 秒、自由班每 90 秒或领取许可补给可增加 1 张，总计最多 6 张。里程补给可解锁高空，最多 2 条高空线，共享总许可。选空域，依次点站。点「完成航线」开往返线，连三个站后点起点可开环线。</p><p><b>运货</b>　午班认站名，自由班认站形。两条线共用一站时，可以中转。站点满仓要尽快疏通。</p><p><b>机队</b>　开局有 6 架普通机，新航线优先领用最多 2 架待命飞机。调度页可逐架改派或召回。撤线时，机载件在原线最近停靠的站点交接。</p><p><b>积压</b>　站外的圆环随库存填满，从青绿经琥珀色变红。整圈红色表示满仓，自由班任一站满仓连续 35 秒即结束；午班不设爆仓限制。</p><p><b>枢纽</b>　领取枢纽扩建名额后，每局可扩建最多两座枢纽，单站仓容 +8，每件装卸耗时缩短 15%。</p><p><b>改线</b>　点端点可延伸；拖动线段到新站可加站。右键点航线可撤线。</p><p><b>避让</b>　航线可自由交叉，共站时可中转。各站至少停靠 1.8 秒，按件装卸。低空须绕开高楼，高空可越过高楼，每次停靠加 0.28 秒。</p><canvas id="fleetDetail" aria-label="普通、高速和重载无人机外观"></canvas><p><b>积分与商店</b>　每局结束按「送达 ×4 + 时长 + 航线 + 站点」结算积分，自动存档。商店可买主页皮肤（整套界面换色）、飞机涂装与一次性道具卡；道具卡在对局中显示在地图右下角，点一下即用。初次进入赠送 300 积分。</p><p>空格暂停　·　F 加速　·　1 / 2 切换低空与高空</p><p><a href="https://voxelnku.net/#balitai:0:0:0:1500:0:0:0:0:perspective" target="_blank" rel="noreferrer">校图位置参考 · VoxelNKU</a></p><form method="dialog"><button class="big">回到地图</button></form></dialog>
+<dialog id="help"><h2>怎么调度<button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></h2><p><b>午班限时</b>　6 分钟内按指定站名送达，每件 1 分。鼠标停在站点上可看主要目的地。第 45 秒食堂爆单，全校陆续开站；满仓会错过新单。</p><p><b>自由值班</b>　从校园时间 06:30 开始，6 分钟走完 24 小时。早餐和晚餐食堂加单，11:00 至 13:30 的午餐最忙。17:00 起学活、体育馆逐渐繁忙，18:30 至 21:00 进入社团与夜训高峰。夜间单量回落，跨日继续经营。按形状送件。每分钟轮换临时禁飞、站点爆单、飞机检修。提前 12 秒预告，受影响航段或飞机将自动恢复。</p><p><b>开线</b>　开局有 3 张低空可用的航线许可。午班每 60 秒、自由班每 90 秒或领取许可补给可增加 1 张，总计最多 6 张。里程补给可解锁高空，最多 2 条高空线，共享总许可。选空域，依次点站。点「完成航线」开往返线，连三个站后点起点可开环线。</p><p><b>运货</b>　午班认站名，自由班认站形。两条线共用一站时，可以中转。站点满仓要尽快疏通。</p><p><b>机队</b>　开局有 6 架普通机，新航线优先领用最多 2 架待命飞机。调度页可逐架改派或召回。储货吊舱加挂在无人机上，每只 +3 件载货。撤线时，机载件在原线最近停靠的站点交接。</p><p><b>积压</b>　站外的圆环随库存填满，从青绿经琥珀色变红。整圈红色表示满仓，自由班任一站满仓连续 35 秒即结束；午班不设爆仓限制。</p><p><b>枢纽</b>　领取枢纽扩建名额后，每局可扩建最多两座枢纽，单站仓容 +8，每件装卸耗时缩短 15%。</p><p><b>改线</b>　点端点可延伸；拖动线段到新站可加站。右键点航线可撤线。</p><p><b>避让</b>　航线可自由交叉，共站时可中转。各站至少停靠 1.8 秒，按件装卸。低空须绕开高楼，高空可越过高楼，每次停靠加 0.28 秒。</p><canvas id="fleetDetail" aria-label="普通、高速和重载无人机外观"></canvas><p><b>积分与商店</b>　每局结束按「送达 ×4 + 时长 + 航线 + 站点」结算积分，自动存档。商店可买主页皮肤（整套界面换色）、飞机涂装与一次性道具卡；道具卡在对局中显示在地图右下角，点一下即用。初次进入赠送 300 积分。</p><p>空格暂停　·　F 加速　·　1 / 2 切换低空与高空</p><p><a href="https://voxelnku.net/#balitai:0:0:0:1500:0:0:0:0:perspective" target="_blank" rel="noreferrer">校图位置参考 · VoxelNKU</a></p><form method="dialog"><button class="big">回到地图</button></form></dialog>
 <dialog id="landmark"><header><h2>主教学楼</h2><form method="dialog"><button class="dialogX" aria-label="关闭">×</button></form></header><canvas id="hallDetail" aria-label="八里台主教学楼三维模型"></canvas><footer><span>八里台校区 · 南立面</span><label>转动视角　<input id="angleInput" type="range" min="-48" max="48" value="10" aria-label="转动主楼视角"></label></footer></dialog>
 <dialog id="modeInfo" aria-labelledby="modeTitle">
 <header class="shopHead"><div><h2 id="modeTitle"></h2></div><button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header>
@@ -644,17 +644,26 @@ function normalizeDrones(route){
 function dragRemoveCandidate(route, idx, from, to){
   const n=route.stations.length;
   if(n<3)return null;
-  const far=(idx+1)%n;
-  if(!route.loop && (far===0||far===n-1))return null;   // 开放线端点不移除
-  const target=route.stations[far];
   const vx=to.x-from.x,vy=to.y-from.y,len=Math.hypot(vx,vy);
-  if(len<26)return null;
-  const dx=to.x-target.x,dy=to.y-target.y;
-  const along=(dx*vx+dy*vy)/len, across=Math.abs(dx*vy-dy*vx)/len;
-  if(along<=8||across>=18)return null;                   // 必须真正越过该站
-  const A=route.stations[idx],C=route.stations[(far+1)%n];
-  const nf=segHitsNoFly(A,C,route.layer);
-  return {st:target,ok:!nf,name:nf?nf.name:""};
+  if(len<18)return null;
+  let best=-1,bd=16;
+  for(let i=0;i<n;i++){
+    if(i===idx)continue;                          // 拖拽段起点不删
+    if(!route.loop&&(i===0||i===n-1))continue;      // 开放线首末站不删
+    const st=route.stations[i];
+    // 开放线的“下一站”：必须拖过它才算移除
+    if(!route.loop&&i===(idx+1)%n){
+      const dx=to.x-st.x,dy=to.y-st.y;
+      const along=(dx*vx+dy*vy)/len, across=Math.abs(dx*vy-dy*vx)/len;
+      if(along<=8||across>=18)continue;
+    }
+    const d=Math.min(ptSegDist(st,from,to),Math.hypot(st.x-to.x,st.y-to.y));
+    if(d<bd){bd=d;best=i}
+  }
+  if(best<0)return null;
+  const prev=route.stations[(best-1+n)%n],next=route.stations[(best+1)%n];
+  const nf=segHitsNoFly(prev,next,route.layer);
+  return {st:route.stations[best],index:best,ok:!nf,name:nf?nf.name:""};
 }
 function dragInsertValid(route, idx, st){
   if(route.stations.includes(st)) return {ok:false, name:"该站已在此航线上"};
@@ -697,10 +706,11 @@ function beginExtend(){
 // ======================= 航线与无人机 =======================
 function makeDrone(kind){
   const d={id:'NK-'+String(S.fleet.length+1).padStart(2,'0'),kind,spec:DRONE_KINDS[kind],
-    route:null,order:null,seg:0,t:0,v:0,dir:1,dwell:0,job:null,cargo:[]};
+    route:null,order:null,seg:0,t:0,v:0,dir:1,dwell:0,job:null,cargo:[],pods:0};
   S.fleet.push(d);return d;
 }
-function stationCapacity(st){return CFG.queueCap+st.pods*6+(st.hub?8:0)}
+function stationCapacity(st){return CFG.queueCap+(st.hub?8:0)}
+function droneCapacity(d){return d.spec.cap+(d.pods||0)*3}
 function itemTime(st){return ITEM_TIME*(st.hub ? 0.85 : 1)}
 function hubCount(){return S.stations.filter(st=>st.hub).length}
 function assignAircraft(d,target,start=0){
@@ -795,7 +805,7 @@ function serviceOptions(route,drone){
   const better=to=>links.some(r=>(r.transfers.get(to)??Infinity)<cost(to));
   const unload=drone.cargo.findIndex(to=>to===address(st)||drone.order||!Number.isFinite(cost(to))||better(to));
   if(unload>=0)return {kind:drone.cargo[unload]===address(st)?'卸货':'中转',index:unload};
-  if(drone.order||drone.cargo.length>=drone.spec.cap)return null;
+  if(drone.order||drone.cargo.length>=droneCapacity(drone))return null;
   let index=-1,best=Infinity;
   for(let i=0;i<st.q.length;i++){
     const to=st.q[i];
@@ -947,7 +957,7 @@ const SUPPLIES={
   express:{name:'高速无人机',detail:'每趟载 5 件，适合跨校区长线。',color:'#b6a1ec'},
   heavy:{name:'重载无人机',detail:'每趟载 12 件，适合积压的短线。',color:'#edac70'},
   normal:{name:'普通无人机',detail:'每趟载 8 件，可加入任意航线。',color:'#8fc8b0'},
-  pod:{name:'储货吊舱',detail:'挂到一个站点，容量增加 6 件。',color:'#f6cd56'},
+  pod:{name:'储货吊舱',detail:'加挂到一架无人机上，载货 +3 件。',color:'#f6cd56'},
   permit:{name:'航线许可',detail:'增加 1 张许可，全网最多开 6 条航线。',color:'#95c6d3'},
   layer:{name:'空域扩展',detail:'开启高空，可开 2 条越过高楼的航线。',color:'#b3cffa'}
 };
@@ -1036,7 +1046,7 @@ function collectReward(key){
   document.getElementById('wonName').textContent='获得'+label;
   document.getElementById('wonDetail').textContent=info.detail;
   drawRewardCanvas('wonArt',key);
-  const go=document.getElementById('claimContinue');go.textContent=S.pending?(key==='hub'?'选择扩建站点':key==='pod'?'选择安装站点':'选择执飞航线'):'继续值班';
+  const go=document.getElementById('claimContinue');go.textContent=S.pending?(key==='hub'?'选择扩建站点':key==='pod'?'选择加挂的无人机':'选择执飞航线'):'继续值班';
   go.focus();updateHUD();
 }
 document.getElementById('reward').addEventListener('cancel',e=>e.preventDefault());
@@ -1046,11 +1056,19 @@ document.getElementById('claimContinue').onclick=()=>{
   S.phase=S.pending?'deploy':'run';S.paused=!!S.pending;
   showPendingHint();updateHUD();
 };
-function targetButtons(box,targets,{pod=false,current,choose}){
+function targetButtons(box,targets,{pod=false,drones=false,current,choose}){
   box.replaceChildren();
   for(const target of targets){
     const btn=document.createElement('button');btn.type='button';btn.className='targetTile';
     const code=document.createElement('b'),body=document.createElement('span'),arrow=document.createElement('i');
+    if(drones){
+      code.textContent=target.id.replace('NK-','');
+      const name=document.createElement('strong'),meta=document.createElement('small');
+      name.textContent=target.id+' · '+target.spec.name;
+      meta.textContent='载货 '+target.cargo.length+' / '+droneCapacity(target)+' 件 · 吊舱 '+(target.pods||0)+' 个';
+      arrow.textContent='↗';body.append(name,meta);btn.append(code,body,arrow);
+      btn.onclick=()=>choose(target);box.append(btn);continue;
+    }
     const name=document.createElement('strong'),meta=document.createElement('small');
     code.textContent=pod?String(S.stations.indexOf(target)+1).padStart(2,'0'):target?String(target.id).padStart(2,'0'):'库';
     name.textContent=pod?target.name:target?target.stations[0].name+' → '+target.stations.at(-1).name:'返回机库';
@@ -1065,10 +1083,11 @@ function targetButtons(box,targets,{pod=false,current,choose}){
 function showPendingHint(){
   const panel=document.getElementById('pendingHint');panel.hidden=S.phase!=='deploy'||!S.pending;
   if(panel.hidden)return;
-  const hub=S.pending.kind==='hub',pod=S.pending.kind!=='drone',targets=pod?S.stations.filter(st=>st.active&&(!hub||!st.hub)):S.routes;
-  byId('deployLabel').textContent=hub?'选择枢纽站':pod?'选择安装站点':'选择执飞航线';
-  byId('deployUnit').textContent=hub?'已扩建 '+hubCount()+' / '+HUB_LIMIT:pod?'储货吊舱':S.pending.aircraft.id+' / '+S.pending.aircraft.spec.name;
-  targetButtons(byId('deployList'),targets,{pod,choose:deployTo});byId('deployLabel').focus({preventScroll:true});
+  const hub=S.pending.kind==='hub',podDrone=S.pending.kind==='pod',pod=hub;
+  const targets=hub?S.stations.filter(st=>st.active&&!st.hub):podDrone?S.fleet:S.routes;
+  byId('deployLabel').textContent=hub?'选择枢纽站':podDrone?'选择加挂吊舱的无人机':'选择执飞航线';
+  byId('deployUnit').textContent=hub?'已扩建 '+hubCount()+' / '+HUB_LIMIT:podDrone?'每只吊舱载货 +3 件':S.pending.aircraft.id+' / '+S.pending.aircraft.spec.name;
+  targetButtons(byId('deployList'),targets,{pod,drones:podDrone,choose:deployTo});byId('deployLabel').focus({preventScroll:true});
 }
 
 
@@ -1078,8 +1097,9 @@ function deployTo(target){
     if(!S.stations.includes(target)||!target.active||target.hub||hubCount()>=HUB_LIMIT)return;
     target.hub=true;toast(target.name+'已扩建为枢纽站','good');
   }else if(S.pending.kind==='pod'){
-    if(!S.stations.includes(target)||!target.active)return;
-    target.pods++;toast(target.name+'已安装吊舱，容量 +6','good');
+    if(!S.fleet.includes(target))return;
+    target.pods=(target.pods||0)+1;
+    toast(target.id+' 已加挂吊舱，载货 +3 件','good');
   }else{
     if(!S.routes.includes(target))return;
     const d=S.pending.aircraft;assignAircraft(d,target);
@@ -1090,6 +1110,7 @@ function deployTo(target){
 
 function tryPlace(p){
   if(S.phase!=='deploy'||!S.pending)return false;
+  if(S.pending.kind==='pod')return false;
   const st=stationAt(p);
   const target=S.pending.kind!=='drone'?st:(routeAt(p)||S.routes.find(r=>st&&r.stations.includes(st)));
   if(target)deployTo(target);
@@ -1194,7 +1215,7 @@ cv.addEventListener("mousedown", e=>{
     if(d<bd){ bd=d; best=i; }
   }
   if(best<0) return;
-  dragCtx = {route:r, idx:best, mouse:p, hoverSt:null, remove:null, sx:p.x, sy:p.y, moved:false};
+  dragCtx = {route:r, idx:best, mouse:p, hoverSt:null, remove:null, sx:p.x, sy:p.y, moved:false};cv.title="拖过航线上的中途站可移除";
 });
 
 cv.addEventListener("mouseup", e=>{
@@ -1213,19 +1234,20 @@ cv.addEventListener("mouseup", e=>{
     updateHUD();
     return;
   }
-  if(ctx.remove && ctx.remove.st){
-    if(!ctx.remove.ok){ toast("无法移除："+ctx.remove.name, "warn"); return; }
-    const i=ctx.route.stations.indexOf(ctx.remove.st);
-    if(i>=0){
+  const rm=dragRemoveCandidate(ctx.route, ctx.idx, {x:ctx.sx,y:ctx.sy}, ctx.mouse) || ctx.remove;
+  if(rm && rm.st){
+    if(!rm.ok){ toast("无法移除："+rm.name, "warn"); return; }
+    const i=rm.index;
+    if(i>=0&&ctx.route.stations[i]===rm.st){
       ctx.route.stations.splice(i,1);
       normalizeDrones(ctx.route);
       recomputeReach();
-      toast("已移除 "+ctx.remove.st.name+" 站，前后直连", "good");
+      toast("已移除 "+rm.st.name+" 站，前后直连", "good");
       updateHUD();
     }
     return;
   }
-  if(st && v && !v.ok){ toast("无法插入："+v.name, "warn"); }
+  if(st && v && !v.ok && !ctx.route.stations.includes(st)){ toast("无法插入："+v.name, "warn"); }
 });
 
 cv.addEventListener("click", e=>{
@@ -2065,8 +2087,8 @@ function showManifest(focusId){
    row.innerHTML='<canvas width="128" height="86" aria-hidden="true"></canvas><div><b></b><small></small></div><div class="currentDuty"><span></span><small></small></div><button type="button" class="changeDuty"></button>';
    row.querySelector('b').textContent=d.id;row.querySelector('small').textContent=d.spec.name;
    row.querySelector('.currentDuty span').textContent=routeLabel(d.route);
-   row.querySelector('.currentDuty small').textContent=repairLeft(d)?'检修中 · '+Math.ceil(repairLeft(d))+' 秒':d.order?'交接后 → '+routeLabel(d.order.target):'载货 '+d.cargo.length+' / '+d.spec.cap+' 件';
-   const c=row.querySelector('canvas').getContext('2d');paintAircraft(c,64,43,-.27,d.kind,'#59425b',.5,!!d.cargo.length,3.2);
+   row.querySelector('.currentDuty small').textContent=repairLeft(d)?'检修中 · '+Math.ceil(repairLeft(d))+' 秒':d.order?'交接后 → '+routeLabel(d.order.target):'载货 '+d.cargo.length+' / '+droneCapacity(d)+' 件'+(d.pods?' · 吊舱 '+d.pods:'');
+   const c=row.querySelector('canvas').getContext('2d');paintAircraft(c,64,43,-.27,d.kind,'#59425b',.5,!!d.cargo.length,3.2,undefined,d.pods||0);
    const change=row.querySelector('button');change.id='assign-'+d.id;change.textContent='调派 ↗';change.setAttribute('aria-label','调派 '+d.id);change.setAttribute('aria-expanded','false');
    change.disabled=!S.routes.length||S.phase!=='run'||repairLeft(d)>0;
    change.onclick=()=>{
@@ -2410,7 +2432,7 @@ function paintRotor(c,mx,my,rad,ang,i,style,skin){
   c.strokeStyle=style==="tech"?"#3ef2ff":"rgba(20,20,25,.35)";c.lineWidth=.4;c.stroke();
   if(style==="tech"){c.beginPath();c.arc(mx,my,rad*.55,0,Math.PI*2);c.strokeStyle="rgba(62,242,255,.35)";c.lineWidth=.6;c.stroke()}
 }
-function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOverride){
+function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOverride,pods=0){
   c.save();c.translate(x,y);c.scale(scale,scale);c.rotate(heading);
   const heavy=kind==="heavy",fast=kind==="express";
   const skin=skinOverride||droneSkin();
@@ -2621,6 +2643,17 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
       c.fillText("南开",0,.1);c.restore();c.textBaseline="alphabetic";
     }
   }
+  // 机腹储货吊舱（每只 +3 件载货）
+  if(pods>0&&!cute){
+    for(let i=0;i<Math.min(3,pods);i++){
+      const px=-4.6+i*2.4,py=5.2;
+      c.beginPath();c.ellipse(px,py,1.35,.95,0,0,Math.PI*2);
+      c.fillStyle=hexMix(skin.body==="rainbow"?"#c95a8f":(skin.body||"#d9a45f"),"#ffffff",.15);
+      c.fill();c.strokeStyle=skin.edge||"#6b4a2a";c.lineWidth=.6;c.stroke();
+      line(px-.6,py-.2,px+.6,py-.2,"rgba(255,255,255,.55)",.4);
+      line(px,6.1,px,6.7,"#4a4038",.5);
+    }
+  }
   // 货物
   if(loaded&&!cute){
     const crate={tech:["#16324a","#3ef2ff"],bee:["#e8a92a","#5a3f0b"],festival:["#a51d17","#ffd27a"],
@@ -2644,7 +2677,7 @@ function paintFlyingDrone(route,drone,col){
   const pad=padOffset(route,drone);p.x+=pad.x;p.y+=pad.y;
   const height=drone.job?1.5:relief?(4+Math.min(1,Math.min(drone.t,1-drone.t)*9)*(5+route.layer*4)):1;
   ctx.save();ctx.fillStyle='rgba(55,69,52,.24)';ctx.beginPath();ctx.ellipse(p.x+height*.42,p.y+3,8+height*.1,3.2,angle*.25,0,Math.PI*2);ctx.fill();ctx.restore();
-  paintAircraft(ctx,p.x,p.y-height,angle,drone.kind,col,S.time*(drone.dwell>0?7:30)+drone.seg,drone.cargo.length>0);
+  paintAircraft(ctx,p.x,p.y-height,angle,drone.kind,col,S.time*(drone.dwell>0?7:30)+drone.seg,drone.cargo.length>0,1,undefined,drone.pods||0);
   if(repairLeft(drone)){
     ctx.save();ctx.fillStyle='#863321';ctx.fillRect(p.x+8,p.y-height-18,28,14);ctx.fillStyle='#fff8df';ctx.font='bold 10px Microsoft YaHei';ctx.textAlign='center';ctx.fillText('检修',p.x+22,p.y-height-7);ctx.restore();
   }
@@ -2821,8 +2854,8 @@ function render(){
     ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
     ctx.globalAlpha = 1;
     if(dragCtx.remove && dragCtx.remove.st && !(dragCtx.hoverSt && !dragCtx.route.stations.includes(dragCtx.hoverSt))){
-      const rm=dragCtx.remove, i=pts.indexOf({x:rm.st.x,y:rm.st.y});
-      const far=(dragCtx.idx+1)%pts.length, B=pts[far], A=pts[dragCtx.idx], C=pts[(far+1)%pts.length];
+      const rm=dragCtx.remove, ri=rm.index;
+      const B=pts[ri], A=pts[(ri-1+pts.length)%pts.length], C=pts[(ri+1)%pts.length];
       ctx.strokeStyle=rm.ok?"#3ed598":"#ff4d55";ctx.globalAlpha=.9;ctx.lineWidth=2.5;ctx.setLineDash([4,6]);
       ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(C.x,C.y);ctx.stroke();
       ctx.setLineDash([]);ctx.globalAlpha=1;
@@ -2904,16 +2937,6 @@ function render(){
       ctx.restore();
     }
     drawShape(st.x,st.y,baseR,st.type,'#fffdf2',onRoute?'#353632':'#76776b',hoverSt===st?3.8:2.5);
-    // 储货吊舱（随主题配色的编号罐）
-    for(let i=0;i<st.pods;i++){
-      const px=st.x+21+i*10,py=st.y+5;
-      ctx.fillStyle=cssVar("--accent-light","#e6ccf6");ctx.fillRect(px,py,8,9);
-      ctx.strokeStyle="#141018";ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,7,8);
-      ctx.fillStyle=cssVar("--lotus","#6d1b8f");ctx.fillRect(px,py,8,2.4);
-      ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillRect(px+1.2,py+3.4,1.2,4.4);
-      ctx.fillStyle="#141018";ctx.font="6px Consolas,monospace";ctx.textAlign="center";
-      ctx.fillText(String(i+1),px+4,py+8.3);
-    }
   }
   paintStationNames();
   paintStationWork();
