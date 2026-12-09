@@ -485,7 +485,18 @@ const LAYERS = [
   {name:"高空",color:"#35475e"}
 ];
 const HIGH_AIR=1, HIGH_ROUTE_LIMIT=2;
-const ROUTE_COLORS=["#e5007d","#0f8f8f","#2563eb","#e86a00","#7c3aed","#0f9d58","#b58900","#c2185b"];
+const ROUTE_PALETTES={
+  lotus:["#4a0d63","#e0b0f0","#8e24aa","#5b21b6","#c2185b","#2a1240","#b39ddb","#7e57c2"],
+  haitang:["#c2185b","#f28c6b","#8c0f3f","#e58aa8","#b23a48","#e8557f","#a3145c","#d94f8a"],
+  qingzhu:["#1f7a55","#8bc34a","#0f8f8f","#14523a","#6aa84f","#2f7d6a","#7aa53a","#2e9e6b"],
+  haihe:["#1f4f9e","#0ea5e9","#12356e","#4f7fd6","#0f8f8f","#3b5bdb","#1d7fa8","#2563eb"],
+  xiaoqing:["#b3261e","#d98c2b","#7c1712","#e8503a","#c99a2e","#c2185b","#8f2d1f","#a8641a"],
+  yehang:["#7ef0e8","#ff7ab8","#b388ff","#ffd84d","#4dd0e1","#9d7bff","#ff9e6d","#d9c9ff"],
+  yinxing:["#8a5a0e","#e8c15a","#5c3a08","#b5791f","#c9a227","#d4a72c","#7a4a0e","#a8641a"],
+  qingci:["#3f7d74","#86b3a3","#28544e","#5a9e8f","#1f6f68","#7aa89b","#2f7d6a","#4f8f80"],
+  muyun:["#4b4a8f","#8a7fd6","#2f2e63","#6a5acd","#3b3b7a","#5b5bb5","#7b6bb0","#4a3f8f"]
+};
+let ROUTE_COLORS=ROUTE_PALETTES.lotus;
 const DRONE_KINDS = {
   normal : {name:"普通无人机", vmax:85,  cap:8, r:4.5, rotors:4, desc:"均衡型：载 8 件"},
   express: {name:"高速无人机", vmax:130, cap:5, r:4.0, rotors:4, desc:"极速型：载 5 件"},
@@ -1535,6 +1546,9 @@ function applyHomeSkin(id){
   const skin=homeSkinOf(id),root=document.documentElement;
   for(const k of Object.keys(THEME_DEFAULT))root.style.setProperty(k,skin.vars[k]||THEME_DEFAULT[k]);
   root.dataset.home=skin.id;META.home=skin.id;
+  const pal=ROUTE_PALETTES[skin.id]||ROUTE_PALETTES.lotus;
+  ROUTE_COLORS=pal;
+  if(S&&S.routes&&S.routes.length)S.routes.forEach((r,i)=>{r.color=pal[i%pal.length]});
   if(typeof paintBrief==="function")paintBrief();
 }
 function refreshCredits(){
