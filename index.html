@@ -2208,16 +2208,11 @@ function drawPressure(st){
     ctx.beginPath();ctx.arc(st.x,st.y,radius,start,start+ratio*2*Math.PI);
     ctx.strokeStyle=loadColor(ratio);ctx.lineWidth=4.5;ctx.stroke();
   }
-  // 自由班：满仓持续计时（午班无此限制）
+  // 自由班：满仓持续计时（午班无此限制），秒数在站点名之后单独绘制
   if(shift!=='lunch'&&st.over>0.2){
     const t=Math.min(1,st.over/CFG.overloadTime);
     ctx.beginPath();ctx.arc(st.x,st.y,radius+6,start,start+t*2*Math.PI);
     ctx.strokeStyle='#e23b2e';ctx.lineWidth=3;ctx.stroke();
-    const left=Math.max(1,Math.ceil(CFG.overloadTime-st.over));
-    ctx.fillStyle='#fffdf2';ctx.fillRect(st.x-15,st.y+24,30,13);
-    ctx.strokeStyle='#e23b2e';ctx.lineWidth=1;ctx.strokeRect(st.x-15.5,st.y+24.5,30,13);
-    ctx.fillStyle='#e23b2e';ctx.font='bold 10px Consolas,monospace';ctx.textAlign='center';
-    ctx.fillText(left+'s',st.x,st.y+34);
   }
   ctx.restore();
 }
@@ -3146,6 +3141,21 @@ function render(){
   }
   paintStationNames();
   paintStationWork();
+  // 爆仓倒计时徽标：画在站点名之后，避免被遮挡
+  if(shift!=='lunch'){
+    for(const st of S.stations){
+      if(!st.active||st.over<=0.2)continue;
+      const left=Math.max(1,Math.ceil(CFG.overloadTime-st.over));
+      const txt=left+'s';
+      ctx.save();ctx.font='bold 10px Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+      const w=ctx.measureText(txt).width+10;
+      const bx=st.x+16,by=st.y-26;
+      ctx.fillStyle='#e23b2e';ctx.fillRect(bx,by,w,14);
+      ctx.strokeStyle='#141018';ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,w-1,13);
+      ctx.fillStyle='#fffdf2';ctx.fillText(txt,bx+w/2,by+7);
+      ctx.restore();
+    }
+  }
   // 粒子
   for(const p of particles){
     ctx.globalAlpha = Math.max(0, p.life/p.max);
