@@ -245,8 +245,8 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 .shopGrid{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;overflow:auto;background:var(--paper);align-content:start}
 .shopCard{border:3px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;padding:10px}
 .shopCard.equipped{background:var(--tint)}
-.shopCard .preview{height:76px;border:2px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.shopCard .preview canvas{display:block;width:100%;height:100%}
+.shopCard .preview{height:106px;border:2px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shopCard .preview canvas{display:block;width:100%;height:100%;object-fit:contain}
 .chips{display:flex;gap:5px;align-items:stretch}
 .chips i{display:block;width:22px;height:44px;border:2px solid var(--ink)}
 .shopCard h3{margin:9px 0 2px;font-size:17px;letter-spacing:-.3px}
@@ -318,17 +318,18 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 .recordRow .score{font:900 16px Consolas,monospace}
 .recordRow .meta{font-size:11px;color:#5c5648;text-align:right;line-height:1.4;white-space:nowrap}
 .emptyRec{border:2px dashed var(--ink);padding:16px;text-align:center;font-size:12px;color:#5c5648;background:#fbf7ff}
-.honorWall{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}
-.medal{border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);padding:8px 6px;text-align:center;position:relative;min-width:0}
-.medal .disc{width:46px;height:46px;margin:1px auto 6px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:900 19px/1 Consolas,monospace;background:#efeadf;color:#8a8578;box-shadow:inset 0 0 0 3px #fff8}
-.medal b{display:block;font-size:12px;line-height:1.3}
-.medal small{display:block;font-size:10px;line-height:1.35;color:#5c5648;margin-top:2px}
-.medal:not(.on){opacity:.62;border-style:dashed;box-shadow:none;background:#faf7ef}
-.medal.on .disc{color:#241a20}
-.medal.on.t-bronze .disc{background:#e7b583}
-.medal.on.t-silver .disc{background:#d8dce4}
-.medal.on.t-gold .disc{background:#ffd97a}
-.medal.on.t-plum .disc{background:var(--accent-light)}
+.honorWall{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:11px}
+.medal{border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);padding:8px 8px 9px;text-align:center;position:relative;min-width:0}
+.medalArt{display:block;width:92px;height:92px;margin:-2px auto 4px;overflow:visible}
+.medal b{display:block;font-size:13px;line-height:1.25;letter-spacing:-.2px}
+.medal .tierTag{display:inline-block;margin-top:3px;font-size:10px;font-weight:900;letter-spacing:.5px;padding:0 5px;border:1.5px solid var(--ink);background:#f3eee6;color:#4a443c}
+.medal .mprog{height:7px;border:2px solid var(--ink);background:#efe9df;margin:6px 1px 3px;overflow:hidden}
+.medal .mprog i{display:block;height:100%;background:var(--lotus)}
+.medal small{display:block;font-size:10px;line-height:1.4;color:#5c5648}
+.medal:not(.on){background:#faf7ef}
+.medal:not(.on) .medalArt{filter:grayscale(.92) opacity(.42)}
+.medal:not(.on) b{color:#6b6459}
+.medal.on .tierTag{background:var(--accent-light)}
 @media(max-width:800px){
  #archive{width:96vw}
  .archStats{grid-template-columns:1fr 1fr}
@@ -336,8 +337,9 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
  .archStats>div:nth-child(-n+2){border-bottom:3px solid var(--ink)}
  .archBody{grid-template-columns:minmax(0,1fr)}
  .archRecords{border-right:0;border-bottom:3px solid var(--ink)}
- .honorWall{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
- .medal .disc{width:38px;height:38px;font-size:16px}
+ .honorWall{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+ .medalArt{width:68px;height:68px}
+ .medal b{font-size:11px}
  .goBtns.three{grid-template-columns:1fr 1fr}
 }
 .previewBadge{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 #00000033;padding:5px 12px;font-size:12px;font-weight:900;white-space:nowrap;pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
@@ -1420,7 +1422,7 @@ const ITEMS=[
   {id:"permit",name:"航线许可",price:260,icon:"＋",desc:"立即 +1 条可用航线（上限 6 条）。"},
   {id:"relief",name:"减压阀",price:150,icon:"～",desc:"所有站点积压减半，爆仓计时清零。"}
 ];
-function defaultMeta(){return{credits:300,earned:0,runs:0,best:{lunch:0,free:0},home:"lotus",drone:"classic",ownedHome:["lotus"],ownedDrone:["classic"],items:{clear:0,boost:0,permit:0,relief:0},history:[],totals:{delivered:0,minutes:0,lunch:0,free:0},bestRate:0,medals:[]}}
+function defaultMeta(){return{credits:300,earned:0,runs:0,best:{lunch:0,free:0},home:"lotus",drone:"classic",ownedHome:["lotus"],ownedDrone:["classic"],items:{clear:0,boost:0,permit:0,relief:0},history:[],totals:{delivered:0,minutes:0,lunch:0,free:0},bestRate:0,medals:[],medalAt:{}}}
 function loadMeta(){
   let m=null;try{const raw=localStorage.getItem(META_KEY);if(raw)m=JSON.parse(raw)}catch(e){}
   const base=defaultMeta();if(!m)return base;
@@ -1429,6 +1431,7 @@ function loadMeta(){
   merged.ownedDrone=Array.isArray(m.ownedDrone)&&m.ownedDrone.length?m.ownedDrone:base.ownedDrone;
   merged.history=Array.isArray(m.history)?m.history.slice(0,30):[];
   merged.medals=Array.isArray(m.medals)?m.medals:[];
+  merged.medalAt=(m.medalAt&&typeof m.medalAt==="object")?m.medalAt:{};
   if(!HOME_SKINS.some(s=>s.id===merged.home))merged.home="lotus";
   if(!DRONE_SKINS.some(s=>s.id===merged.drone))merged.drone="classic";
   merged.ownedHome=merged.ownedHome.filter(id=>HOME_SKINS.some(s=>s.id===id));
@@ -1463,21 +1466,67 @@ function payoutExplain(p){
 }
 function spend(n){if(META.credits<n)return false;META.credits-=n;saveMeta();return true}
 // —— 荣誉墙 ——
+const TIER_META={
+  bronze:{a:"#f0c393",b:"#a8602c",ink:"#5a2f10",label:"铜章"},
+  silver:{a:"#f2f5fa",b:"#94a1b2",ink:"#3a4553",label:"银章"},
+  gold:{a:"#ffeaa6",b:"#d7a014",ink:"#674404",label:"金章"},
+  plum:{a:"#e9c2fa",b:"#8b2cb0",ink:"#43085a",label:"紫章"}
+};
+const MEDAL_ICONS={
+  cube:'<path d="M0 -8 7 -4 7 4 0 8 -7 4 -7 -4Z M-7 -4 0 0 7 -4 M0 0 0 8"/>',
+  layers:'<path d="M-8 -1 0 -6 8 -1 -0 4Z M-8 3 0 8 8 3 M-8 1 0 6 8 1"/>',
+  star:'<path d="M0 -9 2.6 -3.1 9 -2.6 4.2 1.7 5.6 8 0 4.6 -5.6 8 -4.2 1.7 -9 -2.6 -2.6 -3.1Z"/>',
+  shield:'<path d="M0 -9 7.5 -6 7.5 0 0 9 -7.5 0 -7.5 -6Z M-3 0 -0.6 2.6 3.6 -2.2"/>',
+  sun:'<circle cx="0" cy="0" r="4"/><path d="M0 -9 0 -6.6 M0 6.6 0 9 M-9 0 -6.6 0 M6.6 0 9 0 M-6.4 -6.4 -4.7 -4.7 M4.7 4.7 6.4 6.4 M-6.4 6.4 -4.7 4.7 M4.7 -4.7 6.4 -6.4"/>',
+  bolt:'<path d="M-2.4 -9 6.4 -1.4 1.2 -0.4 3 9 -6.4 0.4 -1 -0.4Z"/>',
+  half:'<circle cx="0" cy="0" r="7.4"/><path d="M0 -7.4 0 7.4" /><path d="M0 -7.4 A7.4 7.4 0 0 1 0 7.4Z" fill="currentColor" stroke="none" opacity=".55"/>',
+  moon:'<path d="M5.6 -7.2 A8 8 0 1 0 6.4 6 6.3 6.3 0 0 1 5.6 -7.2Z"/>',
+  arrow:'<path d="M-8 0 6.6 0 M0.6 -6.6 7.2 0 0.6 6.6"/>',
+  darrow:'<path d="M-8 -5 0 0 -8 5 M0 -5 8 0 0 5"/>',
+  plus:'<path d="M0 -7.4 0 7.4 M-7.4 0 7.4 0"/>',
+  badge:'<circle cx="0" cy="0" r="8"/><path d="M0 -4.6 1.4 -1.5 4.7 -1.2 2.2 1 3 4.3 0 2.5 -3 4.3 -2.2 1 -4.7 -1.2 -1.4 -1.5Z"/>'
+};
 const MEDALS=[
-  {id:"del100",tier:"bronze",icon:"●",name:"百件达成",desc:"累计送达 100 件",test:m=>m.totals.delivered>=100},
-  {id:"del500",tier:"silver",icon:"◆",name:"五百件",desc:"累计送达 500 件",test:m=>m.totals.delivered>=500},
-  {id:"del2000",tier:"gold",icon:"★",name:"两千件老手",desc:"累计送达 2000 件",test:m=>m.totals.delivered>=2000},
-  {id:"del5000",tier:"plum",icon:"✦",name:"万无一失",desc:"累计送达 5000 件",test:m=>m.totals.delivered>=5000},
-  {id:"lunch30",tier:"bronze",icon:"☀",name:"午高峰",desc:"午班单局 30 分",test:m=>m.best.lunch>=30},
-  {id:"lunch50",tier:"gold",icon:"⚡",name:"抢单王",desc:"午班单局 50 分",test:m=>m.best.lunch>=50},
-  {id:"free80",tier:"silver",icon:"◐",name:"全天候",desc:"自由班单局 80 分",test:m=>m.best.free>=80},
-  {id:"free150",tier:"plum",icon:"☾",name:"通宵调度",desc:"自由班单局 150 分",test:m=>m.best.free>=150},
-  {id:"rate12",tier:"silver",icon:"➤",name:"快线",desc:"单局效率 ≥12 件/分",test:m=>m.bestRate>=12},
-  {id:"rate20",tier:"gold",icon:"⇈",name:"闪电班",desc:"单局效率 ≥20 件/分",test:m=>m.bestRate>=20},
-  {id:"run10",tier:"bronze",icon:"✚",name:"十班值守",desc:"累计值班 10 局",test:m=>m.runs>=10},
-  {id:"run50",tier:"plum",icon:"✪",name:"老值班员",desc:"累计值班 50 局",test:m=>m.runs>=50}
+  {id:"del100",tier:"bronze",name:"百件达成",goal:100,unit:"件",metric:"累计送达",value:m=>m.totals.delivered,icon:"cube"},
+  {id:"del500",tier:"silver",name:"五百件",goal:500,unit:"件",metric:"累计送达",value:m=>m.totals.delivered,icon:"layers"},
+  {id:"del2000",tier:"gold",name:"两千件老手",goal:2000,unit:"件",metric:"累计送达",value:m=>m.totals.delivered,icon:"star"},
+  {id:"del5000",tier:"plum",name:"万无一失",goal:5000,unit:"件",metric:"累计送达",value:m=>m.totals.delivered,icon:"shield"},
+  {id:"lunch30",tier:"bronze",name:"午高峰",goal:30,unit:"分",metric:"午班单局",value:m=>m.best.lunch,icon:"sun"},
+  {id:"lunch50",tier:"gold",name:"抢单王",goal:50,unit:"分",metric:"午班单局",value:m=>m.best.lunch,icon:"bolt"},
+  {id:"free80",tier:"silver",name:"全天候",goal:80,unit:"分",metric:"自由班单局",value:m=>m.best.free,icon:"half"},
+  {id:"free150",tier:"plum",name:"通宵调度",goal:150,unit:"分",metric:"自由班单局",value:m=>m.best.free,icon:"moon"},
+  {id:"rate12",tier:"silver",name:"快线",goal:12,unit:"件/分",metric:"单局效率",value:m=>m.bestRate,icon:"arrow"},
+  {id:"rate20",tier:"gold",name:"闪电班",goal:20,unit:"件/分",metric:"单局效率",value:m=>m.bestRate,icon:"darrow"},
+  {id:"run10",tier:"bronze",name:"十班值守",goal:10,unit:"局",metric:"累计值班",value:m=>m.runs,icon:"plus"},
+  {id:"run50",tier:"plum",name:"老值班员",goal:50,unit:"局",metric:"累计值班",value:m=>m.runs,icon:"badge"}
 ];
-function unlockedMedals(){return MEDALS.filter(md=>md.test(META))}
+function medalValue(md,m){try{return Math.max(0,Math.round((md.value(m)||0)*10)/10)}catch(e){return 0}}
+function isMedalOn(md){return medalValue(md,META)>=md.goal}
+function unlockedMedals(){return MEDALS.filter(isMedalOn)}
+function medalSVG(md,on){
+  const t=TIER_META[md.tier],gid="mg_"+md.id+(on?"_on":"_off");
+  const studs=[];
+  for(let i=0;i<8;i++){
+    const a=Math.PI/8+i*Math.PI/4,x=60+Math.cos(a)*30.5,y=66+Math.sin(a)*30.5;
+    studs.push('<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.5" fill="'+t.ink+'" opacity=".45"/>');
+  }
+  return '<svg class="medalArt" viewBox="0 0 120 120" aria-hidden="true">'+
+    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2=".25" y2="1">'+
+      '<stop offset="0" stop-color="'+t.a+'"/><stop offset=".55" stop-color="'+t.b+'"/><stop offset="1" stop-color="'+t.b+'"/>'+
+    '</linearGradient></defs>'+
+    '<path d="M40 6 60 30 80 6 90 12 65 44 55 44 30 12Z" fill="'+t.b+'" stroke="#141018" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M60 30 80 6 90 12 65 44Z" fill="#00000026"/>'+
+    '<path d="M44 10 60 28 76 10" fill="none" stroke="#ffffff55" stroke-width="2"/>'+
+    '<circle cx="60" cy="66" r="33" fill="url(#'+gid+')" stroke="#141018" stroke-width="3.4"/>'+
+    '<circle cx="60" cy="66" r="30.5" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".5" stroke-dasharray="2.6 4.2"/>'+
+    '<circle cx="60" cy="66" r="25.5" fill="none" stroke="'+t.ink+'" stroke-width="1.6" opacity=".5"/>'+
+    studs.join("")+
+    '<circle cx="60" cy="66" r="18.6" fill="#fffdf7" opacity=".62"/>'+
+    '<circle cx="60" cy="66" r="18.6" fill="none" stroke="'+t.ink+'" stroke-width="1.1" opacity=".45"/>'+
+    '<path d="M40 48 A27 27 0 0 1 76 45" fill="none" stroke="#ffffff" stroke-width="2.4" opacity=".55" stroke-linecap="round"/>'+
+    '<g transform="translate(60 66)" fill="none" stroke="#2b2118" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+MEDAL_ICONS[md.icon]+'</g>'+
+  '</svg>';
+}
 // —— 全解锁预览：独立存档，不影响正式进度 ——
 function seedPreview(){
   if(!PREVIEW_MODE)return;
@@ -1519,9 +1568,14 @@ function renderArchive(){
   }
   byId("honorCount").textContent="已点亮 "+sum.length+" / "+MEDALS.length;
   byId("honorWall").innerHTML=MEDALS.map(md=>{
-    const on=sum.some(x=>x.id===md.id);
-    return '<div class="medal t-'+md.tier+(on?" on":"")+'" title="'+md.desc+'">'+
-      '<div class="disc">'+(on?md.icon:"?")+'</div><b>'+md.name+'</b><small>'+md.desc+'</small></div>';
+    const on=sum.some(x=>x.id===md.id),val=medalValue(md,META);
+    const pct=Math.max(3,Math.min(100,Math.round(val/md.goal*100)));
+    const t=TIER_META[md.tier],at=META.medalAt&&META.medalAt[md.id];
+    return '<div class="medal t-'+md.tier+(on?" on":"")+'" title="'+md.metric+' '+md.goal+md.unit+'">'+
+      medalSVG(md,on)+
+      '<b>'+md.name+'</b><span class="tierTag">'+t.label+' · '+md.goal+md.unit+'</span>'+
+      '<div class="mprog"><i style="width:'+pct+'%"></i></div>'+
+      '<small>'+(on?("已达成"+(at?" · "+medalDate(at):"")):(md.metric+" "+val+" / "+md.goal))+'</small></div>';
   }).join("");
   byId("archBest").textContent="午班最佳 "+(META.best.lunch||0)+" 分 · 自由班最佳 "+(META.best.free||0)+" 分";
   setLabel("archCredits",META.credits);
@@ -1549,7 +1603,7 @@ function droneCard(s){
   const owned=META.ownedDrone.includes(s.id),equipped=META.drone===s.id,el=cardShell();
   if(equipped)el.classList.add("equipped");
   const pv=document.createElement("div");pv.className="preview";
-  const cvs=document.createElement("canvas");cvs.dataset.skin=s.id;cvs.width=210;cvs.height=76;
+  const cvs=document.createElement("canvas");cvs.dataset.skin=s.id;cvs.width=420;cvs.height=220;
   pv.append(cvs);el.append(pv);
   el.insertAdjacentHTML("beforeend","<h3>"+s.name+"</h3><p>"+s.desc+"</p><div class=\"price\">"+(s.price?"◈ "+s.price+" 积分":"免费")+"</div>");
   const btn=document.createElement("button");
@@ -1587,7 +1641,8 @@ function renderShop(tab){
     const skin=DRONE_SKINS.find(s=>s.id===c.dataset.skin)||DRONE_SKINS[0];
     const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
     g.fillStyle="#fffdf7";g.fillRect(0,0,c.width,c.height);
-    paintAircraft(g,c.width/2,c.height/2+.05,-.06,"normal","#a13266",.6,true,3.1,skin);
+    g.fillStyle="rgba(20,16,24,.08)";g.beginPath();g.ellipse(c.width/2,c.height-32,100,13,0,0,Math.PI*2);g.fill();
+    paintAircraft(g,c.width/2,c.height/2+6,-.08,"normal","#a13266",.6,true,8.6,skin);
   }
   byId("shopHint").textContent=tab==="item"?"道具卡在对局中显示在地图右下角，点一下立即使用（开局后生效）。":tab==="home"?"紫莲保持干净的紫；其余五套各有自己的配色：海棠粉黄、青竹绿、海河蓝、校庆红金、夜航黑青。":"每款涂装造型都不同：圆胖鱼身、电路天线、五瓣莲纹、校徽星……航线颜色保留在机身细节上。";
   refreshCredits();
@@ -1816,8 +1871,8 @@ function gameOver(reason){
   META.totals[shift] = (META.totals[shift]||0) + 1;
   META.history.unshift({mode:shift,score:S.score,time:Math.round(S.time),rate:+rate.toFixed(1),at:Date.now()});
   META.history = META.history.slice(0,30);
-  const fresh = MEDALS.filter(md=>!META.medals.includes(md.id) && md.test(META));
-  if(fresh.length) META.medals.push(...fresh.map(m=>m.id));
+  const fresh = MEDALS.filter(md=>!META.medals.includes(md.id) && isMedalOn(md));
+  if(fresh.length){META.medals.push(...fresh.map(m=>m.id));for(const m of fresh)META.medalAt[m.id]=Date.now()}
   saveMeta();
   document.getElementById("goReason").textContent = reason;
   document.getElementById("statGrid").innerHTML =
@@ -1964,6 +2019,14 @@ function hallDetail(angle){
   c.drawImage(hallSprite(w,h,project),0,0);
 }
 
+function hexMix(c1,c2,t){
+  if(!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c1||""))return c1;
+  let h=c1.slice(1);if(h.length===3)h=h.split("").map(ch=>ch+ch).join("");
+  const a=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
+  let g=c2.slice(1);if(g.length===3)g=g.split("").map(ch=>ch+ch).join("");
+  const d=[0,2,4].map(i=>parseInt(g.slice(i,i+2),16));
+  return "rgb("+a.map((v,i)=>Math.round(v+(d[i]-v)*t)).join(",")+")";
+}
 function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOverride){
   c.save();c.translate(x,y);c.scale(scale,scale);c.rotate(heading);
   const heavy=kind==="heavy",fast=kind==="express";
@@ -1972,79 +2035,135 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
   const ax=heavy?10:fast?8:7,ay=heavy?8:fast?7:8;
   const motors=[[-ax,-ay],[-ax,ay],[ax,-ay],[ax,ay]];
   if(heavy)motors.push([0,-ay-2],[0,ay+2]);
-  function line(x1,y1,x2,y2,ink,w){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=ink;c.lineWidth=w;c.stroke()}
-  function poly(pts,fill,edge){c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=.9;c.stroke()}}
-  function disk(mx,my,rx,ry,fill){c.beginPath();c.ellipse(mx,my,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
-  function ring(mx,my,rx,ry,ink,w){c.beginPath();c.ellipse(mx,my,rx,ry,0,0,Math.PI*2);c.strokeStyle=ink;c.lineWidth=w;c.stroke()}
-  c.lineCap='round';c.lineJoin='round';
-  const bodyFill=style==="rainbow"?"hsl("+Math.floor((phase*57)%360)+",74%,58%)":(skin.body||(fast?'#d7e1df':'#f2ecda'));
-  const inkEdge=skin.edge||'#3f4d48',cockpit=skin.cockpit||'#50676a';
-  // 机臂（按皮肤换风格）
+  const ghost=style==="ghost",cute=style==="cute",tech=style==="tech";
+  const base=skin.body==="rainbow"?"#c95a8f":(skin.body||(fast?"#e7eef0":"#f4edda"));
+  const edge=skin.edge||"#3f4d48";
+  const cockpit=skin.cockpit||"#4d6468";
+  const P=(pts)=>{c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath()};
+  const line=(x1,y1,x2,y2,ink,w)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=ink;c.lineWidth=w;c.lineCap="round";c.stroke()};
+  const poly=(pts,fill,stroke,lw)=>{P(pts);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.1;c.lineJoin="round";c.stroke()}};
+  const disk=(mx,my,rx,ry,fill)=>{c.beginPath();c.ellipse(mx,my,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill()};
+  const ring=(mx,my,rx,ry,ink,w)=>{c.beginPath();c.ellipse(mx,my,rx,ry,0,0,Math.PI*2);c.strokeStyle=ink;c.lineWidth=w;c.stroke()};
+  const grad=(x1,y1,x2,y2,ca,cb)=>{const g=c.createLinearGradient(x1,y1,x2,y2);g.addColorStop(0,ca);g.addColorStop(1,cb);return g};
+  let bodyFill;
+  if(style==="rainbow"){
+    const h=(phase*57)%360,g=c.createLinearGradient(-10,-7,10,7);
+    for(let i=0;i<=4;i++)g.addColorStop(i/4,"hsl("+((h+i*72)%360)+",82%,62%)");
+    bodyFill=g;
+  }else if(ghost){bodyFill="rgba(250,250,255,.72)"}
+  else{bodyFill=grad(0,-7,0,7,hexMix(base,"#ffffff",.42),hexMix(base,"#000000",.16))}
+  const bodyEdge=ghost?"rgba(159,216,255,.9)":edge;
+  const cockpitFill=grad(2,-3,6,3,hexMix(cockpit,"#ffffff",.45),hexMix(cockpit,"#000000",.3));
+  // 起落架
+  if(!ghost){
+    for(const s of [-1,1]){
+      line(-1.6,s*3.2,-1.6,s*5.5,"#5c6660",.8);
+      line(-4.4,s*5.5,.8,s*5.5,"#3f4a45",1.15);
+      disk(-4.4,s*5.5,.68,.68,"#2c3430");disk(.8,s*5.5,.68,.68,"#2c3430");
+    }
+  }
+  // 机臂（双层：深底 + 亮边）
   for(const [mx,my] of motors){
-    if(style==="tech"){line(mx*.17,my*.27,mx,my,'#20395e',2.4);line(mx*.4,my*.48,mx*.87,my*.88,'#3ef2ff',.7)}
-    else if(style==="ghost"){line(mx*.17,my*.27,mx,my,'rgba(159,216,255,.5)',2.2)}
-    else{line(mx*.17,my*.27,mx,my,'#34443f',2.3);line(mx*.4,my*.48,mx*.87,my*.88,'#a5b4a7',.75)}
+    if(tech){line(mx*.14,my*.22,mx,my,"#101c31",3);line(mx*.3,my*.42,mx*.92,my*.9,"#3ef2ff",.7)}
+    else if(ghost){line(mx*.14,my*.22,mx,my,"rgba(159,216,255,.45)",2.6);line(mx*.3,my*.42,mx*.9,my*.88,"rgba(255,255,255,.6)",.7)}
+    else{line(mx*.14,my*.22,mx,my,"#39443f",2.7);line(mx*.3,my*.42,mx*.9,my*.88,"#aebbb2",.8)}
+    disk(mx*.45,my*.62,1.05,1.05,tech?"#1b3350":"#4c564f");
+    disk(mx*.45,my*.62,.5,.5,tech?"#3ef2ff":"#cbd3c7");
   }
+  // 重载货舱
   if(heavy){
-    poly([[-7,-4.2],[4,-4.2],[7,-2],[7,3],[-6.8,4.5]],style==="cute"?'#ffe6b8':bodyFill,inkEdge);
-    line(-5,-3,-5,3.6,inkEdge,1.1);line(2,-3,2,3.6,inkEdge,1.1);
+    poly([[-7,-4.2],[4,-4.2],[7,-2.3],[7,3],[-6.8,4.5]],grad(-7,-4,7,4,"#c9a170","#99753f"),"#4f4637",1.1);
+    line(-5,-3,-5,3.8,"#6e5334",1);line(2,-3.2,2,3.8,"#6e5334",1);line(-6.9,.4,6.9,.4,"#6e5334",.65);
   }
-  if(style==="cute"){
-    // 圆胖机身 + 鱼鳍 + 腮红（造型完全不同）
-    poly([[-6.4,-1.2],[-10.4,-3.8],[-6.8,1.4]],bodyFill,inkEdge);
-    poly([[-6.4,1.2],[-10.4,3.8],[-6.8,-1.4]],bodyFill,inkEdge);
-    disk(0,0,fast?6.6:7.6,fast?5.6:6.6,bodyFill);
-    ring(0,0,fast?6.6:7.6,fast?5.6:6.6,inkEdge,.95);
-    poly([[2.2,-2.2],[6.4,0],[2.2,2.2]],cockpit);
-    disk(3.6,-2.2,1.1,1.1,'#241a20');disk(3.6,2.2,1.1,1.1,'#241a20');
-    disk(1.4,-3.5,1.3,.75,'rgba(196,90,140,.45)');disk(1.4,3.5,1.3,.75,'rgba(196,90,140,.45)');
-    ring(0,0,9.2,7.6,routeColor,.9);           // 航线色项圈，保留识别
+  if(cute){
+    // 圆胖机身 + 鱼鳍 + 表情
+    poly([[-6.2,-1.2],[-10.8,-4.1],[-6.9,1.5]],bodyFill,bodyEdge,1);
+    poly([[-6.2,1.2],[-10.8,4.1],[-6.9,-1.5]],bodyFill,bodyEdge,1);
+    disk(0,0,fast?6.7:7.7,fast?5.7:6.7,bodyFill);
+    ring(0,0,fast?6.7:7.7,fast?5.7:6.7,bodyEdge,1.05);
+    disk(1.2,-3.6,1.4,.8,"rgba(214,96,146,.4)");
+    disk(1.2,3.6,1.4,.8,"rgba(214,96,146,.4)");
+    for(const s of [-1,1]){disk(3.5,s*2.2,1.15,1.15,"#2a2026");disk(3.85,s*2.2+.25,.38,.38,"#fff")}
+    c.beginPath();c.arc(4.1,0,1.5,-.95,.95);c.strokeStyle="#8a4a5c";c.lineWidth=.7;c.lineCap="round";c.stroke();
+    ring(0,0,9.3,7.7,routeColor,1.05);
+    disk(-6.9,0,1.2,1.2,routeColor);
   }else{
-    const body=fast?[[-8,-2],[-3,-4],[4,-3.2],[10,0],[4,3.2],[-3,4],[-8,2]]:
-      heavy?[[-6,-3.8],[3,-4],[6,-2],[6,2],[2,4],[-6,3.8]]:[[-6,-2.8],[-2,-4.1],[4,-3.4],[7,0],[4,3.4],[-2,4.1],[-6,2.8]];
-    poly(body,bodyFill,inkEdge);
-    poly(fast?[[2,-2.9],[5,-1.9],[8,0],[5,1.8],[2,2.5]]:[[2,-2.7],[4.5,-1.8],[5.7,0],[4.3,1.8],[2,2.5]],cockpit);
-    poly([[-5,-2.3],[-2,-3],[.5,-2.8],[.5,2.8],[-2,3],[-5,2.3]],routeColor);   // 航线色背条
-    if(style==="classic")line(-3.6,-1.5,-1.6,-1.9,'#e6ddbd',.65);
+    const body=fast?[[-8.4,-2],[-3,-4.2],[4,-3.4],[10.2,0],[4,3.4],[-3,4.2],[-8.4,2]]:
+      heavy?[[-6,-3.9],[3,-4.1],[6.2,-2],[6.2,2],[2,4.1],[-6,3.9]]:[[-6.2,-2.9],[-2,-4.2],[4,-3.5],[7.2,0],[4,3.5],[-2,4.2],[-6.2,2.9]];
+    poly(body,bodyFill,bodyEdge,1.15);
+    // 蒙皮高光 / 分缝 / 铆钉
+    c.save();P(body);c.clip();
+    poly([[-9,-6],[9,-6],[9,-1.5],[-9,-2.4]],"rgba(255,255,255,.30)",null);
+    line(-4.2,2.6,4.2,2.6,"rgba(20,20,25,.20)",.55);
+    for(const [rx,ry] of [[-3.6,-2],[1.6,-2.4],[-3.6,2.2],[1.6,2.6]])disk(rx,ry,.34,.34,"rgba(20,20,25,.28)");
+    c.restore();
+    // 座舱玻璃
+    poly(fast?[[2,-2.9],[5,-1.9],[8,0],[5,1.8],[2,2.5]]:[[2,-2.7],[4.5,-1.8],[5.7,0],[4.3,1.8],[2,2.5]],cockpitFill,hexMix(cockpit,"#000000",.35),.55);
+    line(2.7,-1.9,4.6,-.9,"rgba(255,255,255,.75)",.7);
+    // 航线背条
+    poly([[-5.4,-2.2],[-2.2,-3],[-.2,-2.8],[-.2,2.8],[-2.2,3],[-5.4,2.2]],routeColor,"rgba(20,20,25,.35)",.5);
+    line(-4.9,0,-1,0,"rgba(255,255,255,.45)",.5);
+    // 航行灯
+    disk(-2.4,-3.6,.72,.72,"#ff5a4d");disk(-2.4,3.6,.72,.72,"#38d17a");
+    ring(-2.4,-3.6,1.12,1.12,"rgba(255,90,77,.35)",.5);ring(-2.4,3.6,1.12,1.12,"rgba(56,209,122,.35)",.5);
+    // 天线
+    line(0,-4.1,1.8,-7.2,"#3c4641",.7);disk(1.8,-7.2,.62,.62,tech?"#3ef2ff":"#e8c15a");
     if(style==="tech"){
-      line(0,-4.4,0,4.4,'#3ef2ff',1.05);
-      line(1.2,-2.6,4.6,-1.2,'#3ef2ff',.8);line(1.2,2.6,4.6,1.2,'#3ef2ff',.8);
-      disk(-1.8,0,1.6,1.6,'#0b1a2e');ring(-1.8,0,1.6,1.6,'#3ef2ff',.85);
-      line(-4.8,-3.4,-6.8,-6.4,'#3ef2ff',.9);disk(-6.8,-6.4,.95,.95,'#9ff8ff');
+      line(-3.4,-1.2,0,-1.2,"#3ef2ff",.55);line(0,-1.2,0,1.4,"#3ef2ff",.55);line(0,1.4,2.6,1.4,"#3ef2ff",.55);
+      disk(-3.6,-1.2,.5,.5,"#9ff8ff");disk(2.8,1.4,.5,.5,"#9ff8ff");
+      ring(0,0,7.8,5.9,"rgba(62,242,255,.35)",.5);
     }else if(style==="ghost"){
-      ring(0,0,fast?7.4:6.6,fast?5.2:4.8,'rgba(159,216,255,.5)',.8);
-      c.setLineDash([2,2.4]);ring(0,0,fast?10:9,fast?7.4:6.6,'rgba(190,240,255,.65)',.8);c.setLineDash([]);
+      c.setLineDash([2,2.4]);ring(0,0,9.2,7.4,"rgba(190,240,255,.7)",.75);c.setLineDash([]);
+      ring(0,0,6.4,5.1,"rgba(255,255,255,.55)",.6);
     }else if(style==="rainbow"){
-      disk(3.4,-2.4,.9,.9,'#fff');disk(-3.6,2.8,.8,.8,'#fffdf2');disk(-4.4,-2.2,.7,.7,'#fff9cf');
+      disk(3.2,-2.3,.85,.85,"#fff");disk(-3.4,2.6,.7,.7,"#fffdf2");disk(-4.2,-2,.6,.6,"#fff9cf");
+    }else if(style==="classic"){
+      line(-4.6,-1.4,-2.6,-1.8,"#e6ddbd",.6);
     }
   }
   // 南开限定纹样
   if(style==="lotus"){
-    ring(0,0,7.6,6.4,'#e8c15a',.7);
+    ring(0,0,7.7,6.3,"#e8c15a",.7);
     for(let i=0;i<5;i++){
       const a=-Math.PI/2+i*2*Math.PI/5;
       c.save();c.translate(-1.2,0);c.rotate(a);
-      c.beginPath();c.ellipse(0,-3.5,1.75,3.5,0,0,Math.PI*2);
-      c.fillStyle='rgba(245,225,255,.97)';c.fill();c.strokeStyle='#e8c15a';c.lineWidth=.6;c.stroke();c.restore();
+      c.beginPath();c.ellipse(0,-3.6,1.85,3.6,0,0,Math.PI*2);
+      c.fillStyle="rgba(246,228,255,.97)";c.fill();c.strokeStyle="#e8c15a";c.lineWidth=.6;c.stroke();c.restore();
     }
-    disk(-1.2,0,1.5,1.5,'#e8c15a');
+    for(let i=0;i<5;i++){
+      const a=-Math.PI/2+(i+.5)*2*Math.PI/5;
+      c.save();c.translate(-1.2,0);c.rotate(a);
+      c.beginPath();c.ellipse(0,-1.9,1.15,2.1,0,0,Math.PI*2);
+      c.fillStyle="rgba(224,178,246,.95)";c.fill();c.strokeStyle="#c9a13a";c.lineWidth=.45;c.stroke();c.restore();
+    }
+    disk(-1.2,0,1.5,1.5,"#e8c15a");disk(-1.2,0,.65,.65,"#8a5a12");
   }
   if(style==="nku"){
-    disk(-1.8,0,4.2,4.2,'#f3e6ff');
-    ring(-1.8,0,4.2,4.2,'#e8c15a',.6);
+    disk(-1.8,0,4.4,4.4,"#f6ecff");
+    ring(-1.8,0,4.4,4.4,"#e8c15a",.9);
     c.save();c.translate(-1.8,0);c.beginPath();
-    for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?1.5:3.5;const px=Math.cos(a)*r,py=Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}
-    c.closePath();c.fillStyle='#e8c15a';c.fill();c.strokeStyle='#fff6d8';c.lineWidth=.45;c.stroke();c.restore();
+    for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?1.55:3.6;const px=Math.cos(a)*r,py=Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}
+    c.closePath();c.fillStyle="#e8c15a";c.fill();c.strokeStyle="#a87d16";c.lineWidth=.5;c.stroke();c.restore();
+    for(let i=0;i<10;i++){const a=i*Math.PI/5,r=5.6;disk(-1.8+Math.cos(a)*r,Math.sin(a)*r,.35,.35,"rgba(232,193,90,.75)")}
   }
-  if(loaded){poly([[-3,3.4],[1.1,3.4],[.4,5.6],[-2.5,5.5]],style==="cute"?'#f2b48a':'#c9904d',style==="cute"?'#8a5a3a':'#74553b')}
+  // 货物
+  if(loaded&&!cute){
+    poly([[-2.8,3.6],[1.2,3.6],[.6,5.8],[-2.4,5.8]],grad(0,3,0,6,"#d9a45f","#b37a3a"),"#6b4a2a",.8);
+    line(-2.3,4.7,.9,4.7,"rgba(255,250,235,.75)",.6);
+  }
+  // 旋翼（浮于机身之上）
   for(let i=0;i<motors.length;i++){
-    const [mx,my]=motors[i],rad=heavy?4.6:4.1;
-    const disc=style==="tech"?'rgba(62,242,255,.26)':style==="ghost"?'rgba(210,245,255,.42)':style==="cute"?'rgba(255,214,224,.8)':'rgba(208,219,210,.70)';
-    disk(mx,my,rad,rad*.76,disc);
-    c.beginPath();c.ellipse(mx,my,rad,rad*.76,0,0,Math.PI*2);c.strokeStyle=style==="tech"?'#3ef2ff':'#62776e';c.lineWidth=style==="tech"?.85:.7;c.stroke();
-    const a=phase*(i%2?1:-1)+i*1.7,dx=Math.cos(a)*rad*.89,dy=Math.sin(a)*rad*.68;
-    line(mx-dx,my-dy,mx+dx,my+dy,style==="tech"?'#9ff8ff':'#465a54',style==="tech"?1.15:1.35);
-    disk(mx,my,1.1,1.1,style==="tech"?'#eaffff':'#e2d9c7');
+    const [mx,my]=motors[i],rad=heavy?4.5:fast?3.9:4.1;
+    ring(mx,my,rad+.95,rad*.78+.8,tech?"rgba(62,242,255,.32)":"rgba(70,84,76,.26)",1.15);
+    disk(mx,my,rad,rad*.76,tech?"rgba(22,42,64,.92)":ghost?"rgba(230,246,255,.5)":"rgba(228,234,228,.92)");
+    ring(mx,my,rad,rad*.76,tech?"#3ef2ff":"#5c6a62",.7);
+    const a=phase*(i%2?1:-1)*2+i*1.7;
+    for(const off of [0,Math.PI/2]){
+      const aa=a+off,dx=Math.cos(aa)*rad*.92,dy=Math.sin(aa)*rad*.7;
+      line(mx-dx,my-dy,mx+dx,my+dy,tech?"rgba(159,248,255,.9)":"rgba(70,90,84,.85)",1.25);
+    }
+    disk(mx,my,1.15,1.15,tech?"#eaffff":"#e2d9c7");
+    ring(mx,my,1.15,1.15,tech?"#3ef2ff":"#7b877e",.5);
   }
   c.restore();
 }
