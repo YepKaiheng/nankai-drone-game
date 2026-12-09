@@ -162,8 +162,14 @@ button:not(:disabled):hover{background:var(--tint)}
 #mastHall{bottom:50%;right:8px;transform:translateY(50%);width:min(46%,412px);max-height:100%;object-fit:contain}
 .stage{background:#fafbfe}.stage #cv{display:block;width:100%;height:clamp(390px,calc(100dvh - 214px),860px)}
 .busyPanel,.busyPanel.urgent{background:var(--paper);border:3px solid var(--ink);padding:0 11px 8px}
-.busyPanel h3{background:#ece3ef;margin:0 -11px 6px;padding:4px 10px;border-bottom:2px solid var(--ink);color:var(--ink);font-size:12px}
-.busyPanel.urgent .loadMeter i{background:#73116f!important}.busyPanel.urgent small{color:#65165f;font-weight:750}
+.fleetRoutes{margin:1px 0 9px;display:grid;gap:4px}
+.fleetRoute{display:grid;grid-template-columns:9px minmax(0,1fr);gap:5px;align-items:start;font-size:10.5px;line-height:1.35}
+.fleetRoute i{width:9px;height:9px;border:1.5px solid var(--ink);display:block;margin-top:2px}
+.fleetRoute b{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fleetRoute span{grid-column:2;color:#4e4b48;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.fleetRoutes{display:none}}
+.busyPanel h3{background:var(--accent-light);margin:0 -11px 6px;padding:4px 10px;border-bottom:2px solid var(--ink);color:var(--ink);font-size:12px}
+.busyPanel.urgent .loadMeter i{background:var(--lotus-deep)!important}.busyPanel.urgent small{color:#65165f;font-weight:750}
 #eventCard{width:min(400px,91vw);max-width:91vw;padding:0;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);background:#fffcf7}
 #eventCard::backdrop{background:rgba(35,26,48,.32)}
 #eventCard header{display:flex;align-items:center;justify-content:space-between;background:var(--lotus);color:white;padding:7px 14px;border-bottom:3px solid var(--ink)}
@@ -413,6 +419,7 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 <main class="playGrid"><aside class="rail" aria-label="值班资源">
 <section class="fleetPanel"><header><h2>机队</h2><span>共 <b id="fleetTotal">6</b> 架</span></header>
 <div class="fleetNumbers"><div><b id="fleetFlying">0</b><span>已投入</span></div><div><b id="fleetIdle">6</b><span>待命</span></div></div>
+<div id="fleetRoutes" class="fleetRoutes" aria-live="polite"></div>
 <button id="openDispatch">无人机调度 <span aria-hidden="true">↗</span></button></section>
 <section class="linePanel"><div class="slotsHead"><h3>可用航线</h3><span><b id="tAllow">3</b> 条</span></div>
 <div id="slotMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -430,7 +437,7 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 <dialog id="eventCard" aria-labelledby="eventTitle" aria-describedby="eventMessage"><header><strong>调度通报</strong><span id="eventDuration"></span><button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header><div class="eventBody"><svg id="eventIcon" viewBox="0 0 96 66" aria-hidden="true"></svg><div><h2 id="eventTitle"></h2><b id="eventPlace"></b></div></div><p id="eventMessage"></p><form method="dialog"><button id="eventContinue" class="big">继续调度 ↗</button></form></dialog>
 <dialog id="reward" aria-label="补给"><section id="rewardPick"><header class="supplyHead"><h2>补给</h2><span id="milestoneValue"></span></header><div id="rwChoices" class="choices"></div></section>
 <section id="rewardReceipt" hidden><canvas id="wonArt" width="720" height="408" aria-hidden="true"></canvas><div class="receiptBody"><h2 id="wonName" aria-live="polite"></h2><p id="wonDetail"></p><button id="claimContinue" class="big"></button></div></section></dialog>
-<dialog id="help"><h2>怎么调度<button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></h2><p><b>午班限时</b>　6 分钟内按指定站名送达，每件 1 分。鼠标停在站点上可看主要目的地。第 45 秒食堂爆单，全校陆续开站；满仓会错过新单。</p><p><b>自由值班</b>　从校园时间 06:30 开始，6 分钟走完 24 小时。早餐和晚餐食堂加单，11:00 至 13:30 的午餐最忙。17:00 起学活、体育馆逐渐繁忙，18:30 至 21:00 进入社团与夜训高峰。夜间单量回落，跨日继续经营。按形状送件。每分钟轮换临时禁飞、站点爆单、飞机检修。提前 12 秒预告，受影响航段或飞机将自动恢复。</p><p><b>开线</b>　开局有 3 张低空可用的航线许可。午班每 60 秒、自由班每 90 秒或领取许可补给可增加 1 张，总计最多 6 张。里程补给可解锁高空，最多 2 条高空线，共享总许可。选空域，依次点站。点「完成航线」开往返线，连三个站后点起点可开环线。</p><p><b>运货</b>　午班认站名，自由班认站形。两条线共用一站时，可以中转。站点满仓要尽快疏通。</p><p><b>机队</b>　开局有 6 架普通机，新航线优先领用最多 2 架待命飞机。调度页可逐架改派或召回。储货吊舱加挂在无人机上，每只 +3 件载货。撤线时，机载件在原线最近停靠的站点交接。</p><p><b>积压</b>　站外的圆环随库存填满，从青绿经琥珀色变红。整圈红色表示满仓，自由班任一站满仓连续 35 秒即结束；午班不设爆仓限制。</p><p><b>枢纽</b>　领取枢纽扩建名额后，每局可扩建最多两座枢纽，单站仓容 +8，每件装卸耗时缩短 15%。</p><p><b>改线</b>　点端点可延伸；拖动线段到新站可加站。右键点航线可撤线。</p><p><b>避让</b>　航线可自由交叉，共站时可中转。各站至少停靠 1.8 秒，按件装卸。低空须绕开高楼，高空可越过高楼，每次停靠加 0.28 秒。</p><canvas id="fleetDetail" aria-label="普通、高速和重载无人机外观"></canvas><p><b>积分与商店</b>　每局结束按「送达 ×4 + 时长 + 航线 + 站点」结算积分，自动存档。商店可买主页皮肤（整套界面换色）、飞机涂装与一次性道具卡；道具卡在对局中显示在地图右下角，点一下即用。初次进入赠送 300 积分。</p><p>空格暂停　·　F 加速　·　1 / 2 切换低空与高空</p><p><a href="https://voxelnku.net/#balitai:0:0:0:1500:0:0:0:0:perspective" target="_blank" rel="noreferrer">校图位置参考 · VoxelNKU</a></p><form method="dialog"><button class="big">回到地图</button></form></dialog>
+<dialog id="help"><h2>怎么调度<button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></h2><p><b>午班限时</b>　6 分钟内按指定站名送达，每件 1 分。鼠标停在站点上可看主要目的地。第 45 秒食堂爆单，全校陆续开站；满仓会错过新单。</p><p><b>自由值班</b>　从校园时间 06:30 开始，6 分钟走完 24 小时。早餐和晚餐食堂加单，11:00 至 13:30 的午餐最忙。17:00 起学活、体育馆逐渐繁忙，18:30 至 21:00 进入社团与夜训高峰。夜间单量回落，跨日继续经营。按形状送件。每分钟轮换临时禁飞、站点爆单、飞机检修。提前 12 秒预告，受影响航段或飞机将自动恢复。</p><p><b>开线</b>　开局有 3 张低空可用的航线许可。只能在里程碑奖励中选择「航线许可」增加，总计最多 6 张。里程补给可解锁高空，最多 2 条高空线，共享总许可。选空域，依次点站。点「完成航线」开往返线，连三个站后点起点可开环线。</p><p><b>运货</b>　午班认站名，自由班认站形。两条线共用一站时，可以中转。站点满仓要尽快疏通。</p><p><b>机队</b>　开局有 6 架普通机，新航线优先领用最多 2 架待命飞机。调度页可逐架改派或召回。储货吊舱加挂在无人机上，每只 +3 件载货。撤线时，机载件在原线最近停靠的站点交接。</p><p><b>积压</b>　站外的圆环随库存填满，从青绿经琥珀色变红。整圈红色表示满仓，自由班任一站满仓连续 35 秒即结束；午班不设爆仓限制。</p><p><b>枢纽</b>　领取枢纽扩建名额后，每局可扩建最多两座枢纽，单站仓容 +8，每件装卸耗时缩短 15%。</p><p><b>改线</b>　点端点可延伸；拖动线段到新站可加站，拖过中途站可撤站；暂停时也能改线。右键点航线可撤线。</p><p><b>避让</b>　航线可自由交叉，共站时可中转。各站至少停靠 1.8 秒，按件装卸。低空须绕开高楼，高空可越过高楼，每次停靠加 0.28 秒。</p><canvas id="fleetDetail" aria-label="普通、高速和重载无人机外观"></canvas><p><b>积分与商店</b>　每局结束按「送达 ×4 + 时长 + 航线 + 站点」结算积分，自动存档。商店可买主页皮肤（整套界面换色）、飞机涂装与一次性道具卡；道具卡在对局中显示在地图右下角，点一下即用。初次进入赠送 300 积分。</p><p>空格暂停　·　F 加速　·　1 / 2 切换低空与高空</p><p><a href="https://voxelnku.net/#balitai:0:0:0:1500:0:0:0:0:perspective" target="_blank" rel="noreferrer">校图位置参考 · VoxelNKU</a></p><form method="dialog"><button class="big">回到地图</button></form></dialog>
 <dialog id="landmark"><header><h2>主教学楼</h2><form method="dialog"><button class="dialogX" aria-label="关闭">×</button></form></header><canvas id="hallDetail" aria-label="八里台主教学楼三维模型"></canvas><footer><span>八里台校区 · 南立面</span><label>转动视角　<input id="angleInput" type="range" min="-48" max="48" value="10" aria-label="转动主楼视角"></label></footer></dialog>
 <dialog id="modeInfo" aria-labelledby="modeTitle">
 <header class="shopHead"><div><h2 id="modeTitle"></h2></div><button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header>
@@ -726,6 +733,12 @@ function assignAircraft(d,target,start=0){
   }
   recomputeReach();
 }
+function dispatchAircraft(d,target){
+  if(!d.route){assignAircraft(d,target);return "assigned"}
+  if(target===d.route){d.order=null;return "same"}
+  if(d.cargo.length){orderAircraft(d,target);return "ordered"}
+  assignAircraft(d,target);return "assigned";
+}
 function orderAircraft(d,target){
   if(target===d.route){d.order=null;return}
   if(!d.route){assignAircraft(d,target);return}
@@ -944,17 +957,6 @@ function rewardLogic(){
   }
 }
 
-// Mini Metro 式周期补给：每 90 秒自动 +1 航线许可，保证网络能跟上站点生长
-function timeAllowanceLogic(dt){
-  if(S.routesAllowed>=ROUTE_COLORS.length)return;
-  S.allowTimer += dt;
-  if(S.allowTimer >= (shift==='lunch'?60:CFG.allowEvery)){
-    S.allowTimer = 0;
-    S.routesAllowed++;
-    toast("收到一张航线许可", "good");
-  }
-}
-
 const SUPPLIES={
   hub:{name:'枢纽扩建名额',detail:'任选一座普通站。仓容 +8，每件装卸耗时缩短 15%。每局最多两座。',color:'#b4d7a2'},
   express:{name:'高速无人机',detail:'每趟载 5 件，适合跨校区长线。',color:'#b6a1ec'},
@@ -1012,7 +1014,7 @@ function openReward(){
   S.phase='reward';S.paused=true;dragCtx=null;hideMenu();
   const available=['pod','normal','express','heavy'];
   if(hubCount()<HUB_LIMIT)available.push('hub');
-  if(S.routesAllowed<ROUTE_COLORS.length)available.push('permit');
+  if(S.routesAllowed<6)available.push('permit');
   if(S.layersUnlocked<LAYERS.length)available.push('layer');
   const picks=[];
   if(S.rewardCount===1)picks.push('hub','express');
@@ -1042,7 +1044,7 @@ function collectReward(key){
     const aircraft=makeDrone(key);
     if(S.routes.length)S.pending={kind:'drone',spec:key,aircraft};
   }
-  else if(key==='permit')S.routesAllowed++;
+  else if(key==='permit'){if(S.routesAllowed<6)S.routesAllowed++}
   else if(key==='layer'){S.layersUnlocked++;buildLayerButtons()}
   document.getElementById('rewardPick').hidden=true;document.getElementById('rewardReceipt').hidden=false;
   const label=key==='layer'?LAYERS[S.layersUnlocked-1].name+'空域':info.name;
@@ -1224,7 +1226,7 @@ cv.addEventListener("mousemove", e=>{
 // 段拖拽：按住线路中段拖向某个站点，松手即把该站插入此段
 cv.addEventListener("mousedown", e=>{
   if(e.button!==0) return;
-  if(!S || S.phase!=="run" || S.paused) return;
+  if(!S || S.phase!=="run") return;
   if(drawing || S.pending || menuCtx) return;
   const p = canvasPos(e);
   const hitDrone = droneAt(p);
@@ -1249,10 +1251,9 @@ cv.addEventListener("mouseup", e=>{
     const dd=droneDrag;droneDrag=null;
     if(!dd.moved)return;
     didDrag=true;
-    if(dd.drone.cargo.length){toast("载货中，先停靠交货再改派","warn");return}
     if(dd.target&&dd.target!==dd.drone.route){
-      assignAircraft(dd.drone,dd.target);
-      toast(dd.drone.id+" 已改派至航线 "+dd.target.id,"good");
+      const how=dispatchAircraft(dd.drone,dd.target);
+      toast(how==="ordered"?dd.drone.id+" 先送完当前货物，下一站后转线 "+dd.target.id:dd.drone.id+" 已改派至航线 "+dd.target.id,"good");
       updateHUD();
     }
     return;
@@ -1290,7 +1291,7 @@ cv.addEventListener("mouseup", e=>{
 
 cv.addEventListener("click", e=>{
   if(S?.phase==="deploy"){tryPlace(canvasPos(e));return}
-  if(!S || S.phase!=="run" || S.paused) return;
+  if(!S || S.phase!=="run") return;
   if(didDrag){ didDrag = false; return; }  // 拖拽结束后的 click 不作数
   const p = canvasPos(e);
   // 端点选择菜单打开时，先消费这次点击（关闭菜单）
@@ -2062,9 +2063,24 @@ function renderItemBar(){
 const routeLabel=r=>r?'航线 '+String(r.id).padStart(2,'0'):'待命';
 let resumeDispatch=false;
 function setLabel(id,value){const el=byId(id),s=String(value);if(el.textContent!==s)el.textContent=s}
+function renderFleetRoutes(){
+  const box=byId('fleetRoutes');if(!box)return;
+  if(!S.routes.length){box.innerHTML='<div class="fleetRoute"><i style="background:transparent"></i><b>尚未开线</b><span>开线后在此显示配属</span></div>';return}
+  box.innerHTML=S.routes.map(r=>{
+    const mix={normal:0,express:0,heavy:0};let pods=0;
+    for(const d of r.drones){mix[d.kind]=(mix[d.kind]||0)+1;pods+=d.pods||0}
+    const parts=[];
+    if(mix.normal)parts.push('普'+mix.normal);
+    if(mix.express)parts.push('快'+mix.express);
+    if(mix.heavy)parts.push('重'+mix.heavy);
+    const info=r.drones.length?r.drones.length+' 架 · '+(parts.join(' ')||'—')+(pods?' · 吊舱 '+pods:''):'待派机';
+    return '<div class="fleetRoute"><i style="background:'+routeColor(r)+'"></i><b>航线 '+String(r.id).padStart(2,'0')+'</b><span>'+info+'</span></div>';
+  }).join('');
+}
 function updateRail(){
   const used=S.fleet.filter(d=>d.route).length;
   setLabel('fleetTotal',S.fleet.length);setLabel('fleetFlying',used);setLabel('fleetIdle',S.fleet.length-used);
+  renderFleetRoutes();
   const slots=byId('slotMeter'),key=S.routesAllowed+'|'+S.routes.map(r=>r.color).join();
   if(slots.dataset.key!==key){
     slots.dataset.key=key;
@@ -2175,10 +2191,19 @@ rows.append(row);
  }
  if(!S.routes.length){const hint=document.createElement('p');hint.className='routeEntry';hint.textContent='尚未开线。返回航图，依次点选两个站即可开线。';entries.append(hint)}
  for(const r of S.routes){
-   const el=document.createElement('div');el.className='routeEntry';el.innerHTML='<b></b><p></p><p></p>';
+   const el=document.createElement('div');el.className='routeEntry';el.innerHTML='<b></b><p></p><p></p><p></p>';
    const title=el.firstChild;title.style.borderColor=routeColor(r);title.textContent=routeLabel(r)+' · '+LAYERS[r.layer].name;
    el.children[1].textContent=r.stations.map(st=>st.name).join(' → ')+(r.loop?' ↻':'');
-   el.lastChild.textContent=r.drones.length?r.drones.map(d=>d.id).join('、'):'待派机';
+   const mix={normal:0,express:0,heavy:0};let pods=0;
+   for(const d of r.drones){mix[d.kind]=(mix[d.kind]||0)+1;pods+=d.pods||0}
+   const parts=[];
+   if(mix.normal)parts.push('普通 '+mix.normal);
+   if(mix.express)parts.push('高速 '+mix.express);
+   if(mix.heavy)parts.push('重载 '+mix.heavy);
+   el.children[2].textContent=r.drones.length?'共 '+r.drones.length+' 架 · '+parts.join(' / ')+(pods?' · 吊舱 '+pods+' 只':''):'待派机';
+   el.children[2].style.fontWeight='700';
+   el.children[3].textContent=r.drones.length?r.drones.map(d=>d.id+(d.pods?'（吊舱'+d.pods+'）':'')).join('、'):'';
+   el.children[3].style.opacity='.75';
    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('dropHot')});
    el.addEventListener('dragleave',()=>el.classList.remove('dropHot'));
    el.addEventListener('drop',e=>{
@@ -2186,8 +2211,8 @@ rows.append(row);
      let data=null;try{data=JSON.parse(e.dataTransfer.getData('text/plain'))}catch(err){}
      if(!data||data.type!=='drone')return;
      const d=S.fleet.find(x=>x.id===data.id);if(!d)return;
-     orderAircraft(d,r);showManifest();updateHUD();
-     setLabel('dispatchFeedback',d.id+(d.order?' 交接后转为 ':' 当前为 ')+routeLabel(r));
+     const how=dispatchAircraft(d,r);showManifest();updateHUD();
+     setLabel('dispatchFeedback',d.id+(how==='ordered'?' 送货后转为 ':' 当前为 ')+routeLabel(r));
    });
    entries.append(el);
  }
@@ -2239,7 +2264,7 @@ function updateHUD(){
   document.getElementById("btnPause").textContent = S.paused && S.phase==="run" ? "继续" : "暂停";
   const tip=document.getElementById("drawStatus"), finish=document.getElementById("finish");
   finish.hidden=!(drawing && drawing.stations.length>=2 && S.phase==="run");
-  finish.disabled=S.paused;
+  finish.disabled=false;
   if(S.pending) tip.textContent=S.pending.kind==="hub"?"点选一座普通站扩建枢纽。":S.pending.kind==="pod"?"选择站点安装吊舱。":"点一条航线增派无人机。";
   else if(S.phase==="intro") tip.textContent="开线前可以先选高度。";
   else if(drawing) tip.textContent=drawing.stations.length===1?"再点一个站。":"继续加站，或完成这条航线。";
@@ -3063,7 +3088,6 @@ function loop(now){
     if(S.phase === "run"){
       rewardLogic();
       if(S.phase!=="run"){updateHUD();render();requestAnimationFrame(loop);return}
-      timeAllowanceLogic(dt);
       for(const d of S.fleet)if(d.route)updateDrone(d.route,d,dt);
       updateHUD();
     }
