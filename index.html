@@ -357,6 +357,12 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 #unlock .unlockCard{padding-right:26px}
 #unlock .dialogX{right:8px;top:8px;width:34px;height:34px;font-size:19px}
 /* 模式说明弹窗 */
+#droneKindBar{display:flex;align-items:center;gap:7px;padding:8px 14px;border-bottom:3px solid var(--ink);background:var(--paper);font-size:12px;font-weight:900}
+#droneKindBar[hidden]{display:none}
+#droneKindBar>span{margin-right:4px;color:#4d4a44}
+#droneKindBar button{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);padding:3px 11px;font-size:12px;background:var(--paper)}
+#droneKindBar button[aria-pressed="true"]{background:var(--lotus);color:#fff}
+@media(max-width:700px){#droneKindBar{padding:5px 8px;gap:5px;font-size:11px}#droneKindBar button{padding:2px 8px;font-size:11px}}
 #modeInfo{width:min(520px,92vw);max-width:92vw;padding:0;overflow:hidden;border:3px solid var(--ink);box-shadow:9px 9px 0 var(--ink);background:var(--paper)}
 .modeBody{padding:15px 20px 18px}
 #modeRules{margin:0;padding:0;list-style:none;display:grid;gap:10px}
@@ -431,6 +437,7 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 <dialog id="shop" aria-labelledby="shopTitle">
 <header class="shopHead"><div><h2 id="shopTitle">空运商店</h2></div><span class="walletChip">积分 <b id="shopCredits">0</b></span><button id="shopClose" class="dialogX" aria-label="关闭">×</button></header>
 <nav id="shopTabs" role="tablist"><button role="tab" data-tab="home" aria-selected="true">主页皮肤</button><button role="tab" data-tab="drone" aria-selected="false">飞机皮肤</button><button role="tab" data-tab="item" aria-selected="false">道具卡</button></nav>
+<div id="droneKindBar" hidden><span>预览机型</span><button data-kind="normal" aria-pressed="true">普通</button><button data-kind="express" aria-pressed="false">高速</button><button data-kind="heavy" aria-pressed="false">重载</button></div>
 <div id="shopBody" class="shopGrid" role="tabpanel"></div>
 <footer class="shopFoot end"><span id="shopBest"></span></footer>
 </dialog>
@@ -1481,6 +1488,12 @@ const DRONE_SKINS=[
   {id:"yinxing",name:"银杏号",price:600,desc:"米纸机身 + 金色银杏叶，秋天限定。",style:"ginkgo",body:"#f3e8cf",edge:"#a97c1e",cockpit:"#7a5a12"},
   {id:"koi",name:"锦鲤号",price:800,desc:"白鳞机身、朱红斑纹，马蹄湖里捞出来的。",style:"koi",body:"#fff8ef",edge:"#d1531f",cockpit:"#2c3a44"},
   {id:"paper",name:"纸飞机",price:500,desc:"折纸机身与折痕，最轻的一款涂装。",style:"paper",body:"#ffffff",edge:"#8a94a0",cockpit:"#cfd8e2"},
+  {id:"jet",name:"喷气机",price:900,desc:"银灰机身、朱红机鼻与舷窗，像一枚小型客机。",style:"jet",body:"#dbe2ea",edge:"#6b7787",cockpit:"#1f2a3a"},
+  {id:"bee",name:"蜜蜂号",price:700,desc:"黄黑条纹、圆滚滚机身，嗡嗡飞过食堂。",style:"bee",body:"#ffd23f",edge:"#3a2c10",cockpit:"#2b2118"},
+  {id:"shark",name:"鲨鱼号",price:800,desc:"灰蓝鲨背、白肚皮和背鳍，低空掠食。",style:"shark",body:"#9fb3c4",edge:"#47606f",cockpit:"#1d2b33"},
+  {id:"star",name:"星空号",price:1000,desc:"深蓝机身撒满星点，夜航时像一小片天空。",style:"star",body:"#1c2340",edge:"#8f7bff",cockpit:"#cfd6ff"},
+  {id:"lake",name:"湖蓝号",price:700,desc:"新开湖的浅蓝，机背两道水波。",style:"lake",body:"#7fc7e8",edge:"#2e6c8a",cockpit:"#eaf7ff"},
+  {id:"festival",name:"校庆号",price:1000,desc:"朱红机身、金色飘带，校庆游行专用。",style:"festival",body:"#c0271f",edge:"#ffd27a",cockpit:"#ffe9c2"},
   {id:"lotus",name:"紫莲号",price:800,desc:"南开限定：五瓣莲纹 + 鎏金描边，校花涂装。",style:"lotus",body:"#7b2a9e",edge:"#e8c15a",cockpit:"#f3dcff"},
   {id:"nku",name:"校徽号",price:900,desc:"南开限定：机身直接贴校徽原图，双圈圆章与篆体「南开」都是原版。",style:"nku",body:"#4b1d6b",edge:"#e8c15a",cockpit:"#fff6d8"},
   {id:"rainbow",name:"虹光",price:1100,desc:"彩虹渐变机身，飞行时不断变色。",style:"rainbow",body:"rainbow",edge:"#3f2a55",cockpit:"#fffdf2"}
@@ -1730,7 +1743,7 @@ function renderArchive(){
   setLabel("archCredits",META.credits);
 }
 // —— 商店 ——
-let shopTab="home",shopPausedRun=false;
+let shopTab="home",shopDroneKind="normal",shopPausedRun=false;
 function cardShell(){const a=document.createElement("article");a.className="shopCard";return a}
 function homeCard(s){
   const owned=META.ownedHome.includes(s.id),equipped=META.home===s.id,el=cardShell();
@@ -1780,6 +1793,8 @@ function itemCard(it){
 function renderShop(tab){
   shopTab=tab;
   for(const b of document.querySelectorAll("#shopTabs button"))b.setAttribute("aria-selected",String(b.dataset.tab===tab));
+  const kbar=byId("droneKindBar");
+  if(kbar){kbar.hidden=tab!=="drone";if(!kbar.hidden)for(const b of kbar.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.kind===shopDroneKind))}
   const body=byId("shopBody");body.replaceChildren();
   let cards;
   if(tab==="home")cards=HOME_SKINS.map(homeCard);
@@ -1791,7 +1806,7 @@ function renderShop(tab){
     const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
     g.fillStyle="#fffdf7";g.fillRect(0,0,c.width,c.height);
     g.fillStyle="rgba(20,16,24,.08)";g.beginPath();g.ellipse(c.width/2,c.height-32,100,13,0,0,Math.PI*2);g.fill();
-    paintAircraft(g,c.width/2,c.height/2+6,-.08,"normal","#a13266",.6,true,8.6,skin);
+    paintAircraft(g,c.width/2,c.height/2+6,-.08,shopDroneKind,"#a13266",.6,true,8.6,skin);
   }
   refreshCredits();
 }
@@ -1851,7 +1866,7 @@ function drawUnlockArt(t){
   if(unlockKind==="drone"){
     const skin=DRONE_SKINS.find(s=>s.id===unlockSkin.id)||DRONE_SKINS[0];
     g.save();g.translate(cv.width/2,cv.height/2-2);g.rotate(Math.sin(t*.9)*.05);
-    paintAircraft(g,0,Math.sin(t*2)*7,-.1+Math.sin(t*.8)*.18,"normal","#a13266",t*5,true,9.4,skin);
+    paintAircraft(g,0,Math.sin(t*2)*7,-.1+Math.sin(t*.8)*.18,shopDroneKind,"#a13266",t*5,true,9.4,skin);
     g.restore();
   }else{
     const sk=homeSkinOf(unlockSkin.id);
@@ -1896,6 +1911,7 @@ byId("unlockEquip").onclick=()=>{
 byId("unlock").addEventListener("close",()=>{cancelAnimationFrame(unlockRAF);unlockRAF=0;clearConfetti()});
 byId("shopClose").onclick=closeShop;
 for(const b of document.querySelectorAll("#shopTabs button"))b.onclick=()=>renderShop(b.dataset.tab);
+for(const b of document.querySelectorAll("#droneKindBar button"))b.onclick=()=>{shopDroneKind=b.dataset.kind;renderShop("drone")};
 // —— 道具卡 ——
 function useItem(id){
   if(!S||S.phase!=="run"||S.paused){toast("开局后才能使用道具卡","warn");return}
@@ -2275,9 +2291,12 @@ function paintRotor(c,mx,my,rad,ang,i,style,skin){
     style==="cute"?"#ffc2d4":style==="panda"?"#3a332c":style==="ghost"?"rgba(210,245,255,.6)":
     style==="haitang"?"#f1a7c4":style==="ginkgo"?"#d8b04a":style==="koi"?"#e8622d":
     style==="paper"?"#dfe6ee":style==="lotus"?"#e3c4f7":style==="nku"?"#b987e0":
+    style==="jet"?"#8b97a6":style==="bee"?"#e8a92a":style==="shark"?"#47606f":
+    style==="star"?"#a493ff":style==="lake"?"#bfe6f5":style==="festival"?"#ffd27a":
     "hsl("+Math.floor((hue+i*70)%360)+",82%,62%)";
-  const shape={cute:"petal",panda:"leaf",haitang:"petal",lotus:"petal",ginkgo:"fan",paper:"paper",tech:"paddle",koi:"petal"}[style]||"line";
-  const count={tech:3,cute:4,panda:4,haitang:5,lotus:3,rainbow:3}[style]||2;
+  const shape={cute:"petal",panda:"leaf",haitang:"petal",lotus:"petal",ginkgo:"fan",paper:"paper",
+    tech:"paddle",koi:"petal",bee:"paddle",star:"paddle",lake:"petal",festival:"fan"}[style]||"line";
+  const count={tech:3,cute:4,panda:4,haitang:5,lotus:3,rainbow:3,bee:4,star:3,lake:3,festival:3}[style]||2;
   if(style==="tech"){
     c.beginPath();
     for(let k=0;k<6;k++){const aa=Math.PI/3*k,px=mx+Math.cos(aa)*(rad+1.3),py=my+Math.sin(aa)*(rad*.8+1);k?c.lineTo(px,py):c.moveTo(px,py)}
@@ -2369,6 +2388,20 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
     poly([[-7,-4.2],[4,-4.2],[7,-2.3],[7,3],[-6.8,4.5]],grad(-7,-4,7,4,"#c9a170","#99753f"),"#4f4637",1.1);
     line(-5,-3,-5,3.8,"#6e5334",1);line(2,-3.2,2,3.8,"#6e5334",1);line(-6.9,.4,6.9,.4,"#6e5334",.65);
   }
+  // 机型结构：高速机鸭翼 + 双垂尾，重载机侧挂货舱
+  if(fast){
+    poly([[3.2,-3.6],[6.4,-6.3],[5.2,-2.4]],bodyFill,bodyEdge,.8);
+    poly([[3.2,3.6],[6.4,6.3],[5.2,2.4]],bodyFill,bodyEdge,.8);
+    poly([[-6.6,-2.6],[-9.8,-5.4],[-7.2,-1.4]],bodyFill,bodyEdge,.8);
+    poly([[-6.6,2.6],[-9.8,5.4],[-7.2,1.4]],bodyFill,bodyEdge,.8);
+  }
+  if(heavy){
+    for(const s of [-1,1]){
+      poly([[-6.6,s*5.2],[.6,s*5.2],[1.6,s*6.8],[.4,s*8.4],[-6.4,s*8.4],[-7.4,s*6.8]],bodyFill,bodyEdge,1);
+      line(-4.8,s*5.6,-4.8,s*8.1,"rgba(20,20,25,.32)",.65);
+      line(-1.8,s*5.6,-1.8,s*8.1,"rgba(20,20,25,.32)",.65);
+    }
+  }
   if(cute){
     if(style==="panda"){
       // 熊猫：圆身 + 黑耳 + 黑眼圈 + 鼻头
@@ -2450,6 +2483,33 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
       line(-4.6,-2.6,-4.6,2.6,"#c9d1da",.5);
       line(4.4,0,-4.6,0,"#aab4bf",.45);
       disk(4.4,0,.5,.5,"#8a94a0");
+    }else if(style==="jet"){
+      poly([[6.2,-1.4],[9.9,0],[6.2,1.4]],"#c0392b",null);
+      for(const wx of [-1.6,.6,2.8])disk(wx,-1.7,.48,.48,"rgba(28,38,54,.55)");
+      line(-4.9,-2.1,-2.4,-2.3,"rgba(255,255,255,.7)",.5);
+      line(-4.9,2.1,-2.4,2.3,"rgba(255,255,255,.45)",.45);
+    }else if(style==="bee"){
+      c.save();P(body);c.clip();
+      for(const bx of [-3.4,-.9,1.6]){c.fillStyle="#2b2118";c.fillRect(bx,-6,1.5,12)}
+      c.restore();
+      disk(4.8,0,.85,.85,"#2b2118");
+    }else if(style==="shark"){
+      poly([[-1.6,-4.2],[1.4,-7.6],[2.8,-3.6]],"#7c93a5","#47606f",.7);
+      c.save();P(body);c.clip();c.fillStyle="rgba(255,255,255,.78)";c.fillRect(-9,2.1,19,6.4);c.restore();
+      for(const gx of [1.4,2.2,3])line(gx,-1.8,gx-1,1.8,"rgba(71,96,111,.55)",.4);
+    }else if(style==="star"){
+      c.fillStyle="rgba(143,123,255,.22)";c.beginPath();c.ellipse(-2.2,0,4.4,3.2,0,0,Math.PI*2);c.fill();
+      for(const [sx,sy] of [[-4,-2],[-2.6,1.6],[-.6,-1.2],[1.4,1.8],[3,-1.6],[.4,.2]])disk(sx,sy,.34,.34,"#fff");
+    }else if(style==="lake"){
+      for(const wy of [-1.7,1.7]){
+        c.beginPath();c.moveTo(-5.2,wy);c.quadraticCurveTo(-2.6,wy-1.5,-.2,wy);c.quadraticCurveTo(2,wy+1.5,4.2,wy);
+        c.strokeStyle="rgba(234,247,255,.82)";c.lineWidth=.6;c.stroke();
+      }
+    }else if(style==="festival"){
+      c.save();P(body);c.clip();
+      poly([[-7,-3.2],[-.2,-4.6],[6,3.2],[-.8,4.6]],"rgba(255,210,122,.9)",null);
+      c.restore();
+      disk(-2.2,0,1.15,1.15,"#ffd27a");disk(-2.2,0,.45,.45,"#a51d17");
     }else if(style==="classic"){
       line(-4.6,-1.4,-2.6,-1.8,"#e6ddbd",.6);
     }
@@ -2493,8 +2553,12 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
   }
   // 货物
   if(loaded&&!cute){
-    poly([[-2.8,3.6],[1.2,3.6],[.6,5.8],[-2.4,5.8]],grad(0,3,0,6,"#d9a45f","#b37a3a"),"#6b4a2a",.8);
-    line(-2.3,4.7,.9,4.7,"rgba(255,250,235,.75)",.6);
+    const crate={tech:["#16324a","#3ef2ff"],bee:["#e8a92a","#5a3f0b"],festival:["#a51d17","#ffd27a"],
+      nku:["#4b1d6b","#e8c15a"],lotus:["#7b2a9e","#e8c15a"],ghost:["rgba(240,250,255,.55)","#9fd8ff"],
+      star:["#242c4e","#8f7bff"],jet:["#c9d2dc","#6b7787"],shark:["#b9c9d4","#47606f"]}[style]||["#d9a45f","#6b4a2a"];
+    poly([[-2.8,3.6],[1.2,3.6],[.6,5.8],[-2.4,5.8]],crate[0],crate[1],.8);
+    line(-2.3,4.7,.9,4.7,"rgba(255,250,235,.7)",.55);
+    line(-1.9,3.7,-1.9,5.7,"rgba(20,20,25,.28)",.4);
   }
   // 旋翼（浮于机身之上，按皮肤定制桨叶与护罩）
   for(let i=0;i<motors.length;i++){
@@ -2754,12 +2818,15 @@ function render(){
     if(st.hub){
       ctx.save();ctx.fillStyle='#29262c';ctx.fillRect(st.x+13,st.y-24,16,15);ctx.fillStyle='#f0caed';ctx.font='bold 11px Microsoft YaHei';ctx.textAlign='center';ctx.fillText('枢',st.x+21,st.y-13);ctx.restore();
     }
-    // 储货吊舱
+    // 储货吊舱（随主题配色的编号罐）
     for(let i=0;i<st.pods;i++){
-      ctx.fillStyle = "#3ed598";
-      ctx.fillRect(st.x+21+i*10, st.y+6, 8, 7);
-      ctx.strokeStyle = "#1f7a52"; ctx.lineWidth = 1;
-      ctx.strokeRect(st.x+21+i*10, st.y+6, 8, 7);
+      const px=st.x+21+i*10,py=st.y+5;
+      ctx.fillStyle=cssVar("--accent-light","#e6ccf6");ctx.fillRect(px,py,8,9);
+      ctx.strokeStyle="#141018";ctx.lineWidth=1;ctx.strokeRect(px+.5,py+.5,7,8);
+      ctx.fillStyle=cssVar("--lotus","#6d1b8f");ctx.fillRect(px,py,8,2.4);
+      ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillRect(px+1.2,py+3.4,1.2,4.4);
+      ctx.fillStyle="#141018";ctx.font="6px Consolas,monospace";ctx.textAlign="center";
+      ctx.fillText(String(i+1),px+4,py+8.3);
     }
   }
   paintStationNames();
