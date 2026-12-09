@@ -340,6 +340,8 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
  .medal .disc{width:38px;height:38px;font-size:16px}
  .goBtns.three{grid-template-columns:1fr 1fr}
 }
+.previewBadge{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 #00000033;padding:5px 12px;font-size:12px;font-weight:900;white-space:nowrap;pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.previewBadge{font-size:10px;padding:4px 8px;bottom:6px;white-space:normal;text-align:center}}
 </style>
 <div id="wrap"><header class="head"><div class="mast"><h1 class="brand"><svg viewBox="0 0 280 66" role="img" aria-label="南开空运" xmlns="http://www.w3.org/2000/svg"><title>南开空运</title>
 <g fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="bevel" stroke-linecap="square">
@@ -1392,7 +1394,8 @@ window.addEventListener('resize',()=>{if(document.getElementById('landmark').ope
 const byId=id=>document.getElementById(id);
 
 // ======================= 局外成长：积分 · 商店 · 皮肤 · 道具卡 =======================
-const META_KEY="nkair_meta_v1";
+const PREVIEW_MODE=/[?&]preview\b/.test(location.search)||location.hash.includes("preview");
+const META_KEY=PREVIEW_MODE?"nkair_preview_meta":"nkair_meta_v1";
 const THEME_DEFAULT={"--lotus":"#6d1b8f","--lotus-deep":"#3d0850","--accent-light":"#e6ccf6","--tint":"#f4e9fb","--yellow":"#d9b8ef","--lime":"#f1e4fa","--ink":"#141018","--paper":"#fffdf7"};
 const HOME_SKINS=[
   {id:"lotus",name:"紫莲",price:0,desc:"默认主题：干净的紫 + 浅紫 + 纸白 + 墨黑，不加杂色。",vars:{}},
@@ -1475,6 +1478,28 @@ const MEDALS=[
   {id:"run50",tier:"plum",icon:"✪",name:"老值班员",desc:"累计值班 50 局",test:m=>m.runs>=50}
 ];
 function unlockedMedals(){return MEDALS.filter(md=>md.test(META))}
+// —— 全解锁预览：独立存档，不影响正式进度 ——
+function seedPreview(){
+  if(!PREVIEW_MODE)return;
+  const now=Date.now(),min=60000;
+  META.credits=99999;META.earned=99999;META.runs=64;
+  META.ownedHome=HOME_SKINS.map(s=>s.id);META.ownedDrone=DRONE_SKINS.map(s=>s.id);
+  META.items={clear:9,boost:9,permit:9,relief:9};
+  META.best={lunch:62,free:168};META.bestRate=22.4;
+  META.totals={delivered:5120,minutes:420,lunch:40,free:24};
+  META.medals=MEDALS.map(md=>md.id);
+  META.history=[
+    {mode:"lunch",score:62,time:360,rate:10.3,at:now-12*min},
+    {mode:"free",score:168,time:360,rate:28.0,at:now-95*min},
+    {mode:"lunch",score:48,time:360,rate:8.0,at:now-26*60*min},
+    {mode:"free",score:131,time:360,rate:21.8,at:now-30*60*min},
+    {mode:"lunch",score:35,time:360,rate:5.8,at:now-50*60*min},
+    {mode:"free",score:96,time:360,rate:16.0,at:now-74*60*min},
+    {mode:"lunch",score:29,time:360,rate:4.8,at:now-100*60*min},
+    {mode:"free",score:78,time:360,rate:13.0,at:now-120*60*min}
+  ];
+  saveMeta();
+}
 function medalDate(ts){const d=new Date(ts),p=n=>String(n).padStart(2,"0");return (d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())}
 function renderArchive(){
   const sum=unlockedMedals(),st=byId("archStats");
@@ -2348,8 +2373,15 @@ advisory.addEventListener('close',()=>{
 
 // ======================= 启动 =======================
 resizeMap();
+seedPreview();
 applyHomeSkin(META.home);
 newGame();
+if(PREVIEW_MODE){
+  const badge=document.createElement("div");
+  badge.className="previewBadge";
+  badge.textContent="全解锁预览 · 积分/皮肤/道具/荣誉全开 · 不影响正式存档";
+  document.body.appendChild(badge);
+}
 refreshCredits();
 renderItemBar();
 setLayer(0);
