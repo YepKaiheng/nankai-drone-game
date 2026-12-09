@@ -74,7 +74,7 @@ button:focus-visible,summary:focus-visible{outline:2px dashed #322f29;outline-of
 #help{max-height:90dvh;overflow:auto}
 @media(max-width:700px){.airRow{grid-template-columns:36px minmax(72px,1fr) minmax(72px,1fr) auto}.airRow .changeDuty{font-size:12px}.stage:has(#pendingHint:not([hidden])){overflow:visible}#pendingHint:not([hidden]){position:relative;top:auto;left:auto;right:auto;width:100%;max-width:100%;max-height:240px;box-shadow:none}.pickHeading{padding:7px 10px}.targetList{padding:2px 7px}}
 
-#reward{width:min(575px,94vw)}#reward .choices{grid-template-columns:repeat(2,minmax(0,1fr))}.stats small{font:inherit}#shiftStatus.alert{color:#8c311e;border-left:4px solid #bf5d33;padding-left:7px}
+#reward{width:min(575px,94vw)}#reward .choices{grid-template-columns:repeat(2,minmax(0,1fr))}.stats small{font:inherit}#shiftStatus.alert{color:#8c311e;border-left:4px solid #bf5d33;padding-left:7px}#campusPeriod.alert{color:#c23b2e;font-weight:900}
 @media(max-width:700px){.briefBody p{margin:2px 0}.introBox #freeStart{margin-top:1px}}
 
 .rail{display:block;border:0;box-shadow:none;background:transparent;font-variant-numeric:tabular-nums}
@@ -428,7 +428,7 @@ button:disabled{box-shadow:2px 2px 0 #b9b2a0;background:#f0ecdd}
 <dialog id="eventCard" aria-labelledby="eventTitle" aria-describedby="eventMessage"><header><strong>调度通报</strong><span id="eventDuration"></span><button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header><div class="eventBody"><svg id="eventIcon" viewBox="0 0 96 66" aria-hidden="true"></svg><div><h2 id="eventTitle"></h2><b id="eventPlace"></b></div></div><p id="eventMessage"></p><form method="dialog"><button id="eventContinue" class="big">继续调度 ↗</button></form></dialog>
 <dialog id="reward" aria-label="补给"><section id="rewardPick"><header class="supplyHead"><h2>补给</h2><span id="milestoneValue"></span></header><div id="rwChoices" class="choices"></div></section>
 <section id="rewardReceipt" hidden><canvas id="wonArt" width="720" height="408" aria-hidden="true"></canvas><div class="receiptBody"><h2 id="wonName" aria-live="polite"></h2><p id="wonDetail"></p><button id="claimContinue" class="big"></button></div></section></dialog>
-<dialog id="help"><h2>怎么调度<button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></h2><p><b>午班限时</b>　6 分钟内按指定站名送达，每件 1 分。鼠标停在站点上可看主要目的地。第 45 秒食堂爆单，全校陆续开站；满仓会错过新单。</p><p><b>自由值班</b>　从校园时间 06:30 开始，6 分钟走完 24 小时。早餐和晚餐食堂加单，11:00 至 13:30 的午餐最忙。17:00 起学活、体育馆逐渐繁忙，18:30 至 21:00 进入社团与夜训高峰。夜间单量回落，跨日继续经营。按形状送件。每分钟轮换临时禁飞、站点爆单、飞机检修。提前 12 秒预告，受影响航段或飞机将自动恢复。</p><p><b>开线</b>　开局有 3 张低空可用的航线许可。午班每 60 秒、自由班每 90 秒或领取许可补给可增加 1 张，总计最多 6 张。里程补给可解锁高空，最多 2 条高空线，共享总许可。选空域，依次点站。点「完成航线」开往返线，连三个站后点起点可开环线。</p><p><b>运货</b>　午班认站名，自由班认站形。两条线共用一站时，可以中转。站点满仓要尽快疏通。</p><p><b>机队</b>　开局有 6 架普通机，新航线优先领用最多 2 架待命飞机。调度页可逐架改派或召回。撤线时，机载件在原线最近停靠的站点交接。</p><p><b>积压</b>　站外的圆环随库存填满，从青绿经琥珀色变红。整圈红色表示满仓，自由班积压风险累计达 35 秒时结束。</p><p><b>枢纽</b>　领取枢纽扩建名额后，每局可扩建最多两座枢纽，单站仓容 +8，每件装卸耗时缩短 15%。</p><p><b>改线</b>　点端点可延伸；拖动线段到新站可加站。右键点航线可撤线。</p><p><b>避让</b>　航线可自由交叉，共站时可中转。各站至少停靠 1.8 秒，按件装卸。低空须绕开高楼，高空可越过高楼，每次停靠加 0.28 秒。</p><canvas id="fleetDetail" aria-label="普通、高速和重载无人机外观"></canvas><p><b>积分与商店</b>　每局结束按「送达 ×4 + 时长 + 航线 + 站点」结算积分，自动存档。商店可买主页皮肤（整套界面换色）、飞机涂装与一次性道具卡；道具卡在对局中显示在地图右下角，点一下即用。初次进入赠送 300 积分。</p><p>空格暂停　·　F 加速　·　1 / 2 切换低空与高空</p><p><a href="https://voxelnku.net/#balitai:0:0:0:1500:0:0:0:0:perspective" target="_blank" rel="noreferrer">校图位置参考 · VoxelNKU</a></p><form method="dialog"><button class="big">回到地图</button></form></dialog>
+<dialog id="help"><h2>怎么调度<button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></h2><p><b>午班限时</b>　6 分钟内按指定站名送达，每件 1 分。鼠标停在站点上可看主要目的地。第 45 秒食堂爆单，全校陆续开站；满仓会错过新单。</p><p><b>自由值班</b>　从校园时间 06:30 开始，6 分钟走完 24 小时。早餐和晚餐食堂加单，11:00 至 13:30 的午餐最忙。17:00 起学活、体育馆逐渐繁忙，18:30 至 21:00 进入社团与夜训高峰。夜间单量回落，跨日继续经营。按形状送件。每分钟轮换临时禁飞、站点爆单、飞机检修。提前 12 秒预告，受影响航段或飞机将自动恢复。</p><p><b>开线</b>　开局有 3 张低空可用的航线许可。午班每 60 秒、自由班每 90 秒或领取许可补给可增加 1 张，总计最多 6 张。里程补给可解锁高空，最多 2 条高空线，共享总许可。选空域，依次点站。点「完成航线」开往返线，连三个站后点起点可开环线。</p><p><b>运货</b>　午班认站名，自由班认站形。两条线共用一站时，可以中转。站点满仓要尽快疏通。</p><p><b>机队</b>　开局有 6 架普通机，新航线优先领用最多 2 架待命飞机。调度页可逐架改派或召回。撤线时，机载件在原线最近停靠的站点交接。</p><p><b>积压</b>　站外的圆环随库存填满，从青绿经琥珀色变红。整圈红色表示满仓，自由班任一站满仓连续 35 秒即结束；午班不设爆仓限制。</p><p><b>枢纽</b>　领取枢纽扩建名额后，每局可扩建最多两座枢纽，单站仓容 +8，每件装卸耗时缩短 15%。</p><p><b>改线</b>　点端点可延伸；拖动线段到新站可加站。右键点航线可撤线。</p><p><b>避让</b>　航线可自由交叉，共站时可中转。各站至少停靠 1.8 秒，按件装卸。低空须绕开高楼，高空可越过高楼，每次停靠加 0.28 秒。</p><canvas id="fleetDetail" aria-label="普通、高速和重载无人机外观"></canvas><p><b>积分与商店</b>　每局结束按「送达 ×4 + 时长 + 航线 + 站点」结算积分，自动存档。商店可买主页皮肤（整套界面换色）、飞机涂装与一次性道具卡；道具卡在对局中显示在地图右下角，点一下即用。初次进入赠送 300 积分。</p><p>空格暂停　·　F 加速　·　1 / 2 切换低空与高空</p><p><a href="https://voxelnku.net/#balitai:0:0:0:1500:0:0:0:0:perspective" target="_blank" rel="noreferrer">校图位置参考 · VoxelNKU</a></p><form method="dialog"><button class="big">回到地图</button></form></dialog>
 <dialog id="landmark"><header><h2>主教学楼</h2><form method="dialog"><button class="dialogX" aria-label="关闭">×</button></form></header><canvas id="hallDetail" aria-label="八里台主教学楼三维模型"></canvas><footer><span>八里台校区 · 南立面</span><label>转动视角　<input id="angleInput" type="range" min="-48" max="48" value="10" aria-label="转动主楼视角"></label></footer></dialog>
 <dialog id="modeInfo" aria-labelledby="modeTitle">
 <header class="shopHead"><div><h2 id="modeTitle"></h2></div><button class="dialogX" onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header>
@@ -2042,6 +2042,17 @@ function drawPressure(st){
     ctx.beginPath();ctx.arc(st.x,st.y,radius,start,start+ratio*2*Math.PI);
     ctx.strokeStyle=loadColor(ratio);ctx.lineWidth=4.5;ctx.stroke();
   }
+  // 自由班：满仓持续计时（午班无此限制）
+  if(shift!=='lunch'&&st.over>0.2){
+    const t=Math.min(1,st.over/CFG.overloadTime);
+    ctx.beginPath();ctx.arc(st.x,st.y,radius+6,start,start+t*2*Math.PI);
+    ctx.strokeStyle='#e23b2e';ctx.lineWidth=3;ctx.stroke();
+    const left=Math.max(1,Math.ceil(CFG.overloadTime-st.over));
+    ctx.fillStyle='#fffdf2';ctx.fillRect(st.x-15,st.y+24,30,13);
+    ctx.strokeStyle='#e23b2e';ctx.lineWidth=1;ctx.strokeRect(st.x-15.5,st.y+24.5,30,13);
+    ctx.fillStyle='#e23b2e';ctx.font='bold 10px Consolas,monospace';ctx.textAlign='center';
+    ctx.fillText(left+'s',st.x,st.y+34);
+  }
   ctx.restore();
 }
 function showManifest(focusId){
@@ -2113,7 +2124,14 @@ function updateHUD(){
   const lunch=shift==='lunch'&&S.phase!=='intro';
   const campus=shift==='free'&&S.phase!=='intro';
   byId('campusPeriod').hidden=!campus;
-  if(campus)setLabel('campusPeriod','第 '+(1+Math.floor(campusMinutes()/1440))+' 天 · '+campusPeriod().label);
+  if(campus){
+    const overSt=S.stations.filter(s=>s.active&&s.over>0.2).sort((a,b)=>b.over-a.over)[0];
+    const base='第 '+(1+Math.floor(campusMinutes()/1440))+' 天 · '+campusPeriod().label;
+    setLabel('campusPeriod',overSt?base+' · 爆仓 '+Math.max(1,Math.ceil(CFG.overloadTime-overSt.over))+'s':base);
+    byId('campusPeriod').classList.toggle('alert',!!overSt);
+  }else{
+    byId('campusPeriod').classList.remove('alert');
+  }
   setLabel('clockName',lunch?'午班剩余':campus?'校园时间':'值班时间');setLabel('scoreName',lunch?'午班得分':'送达件数');
   setLabel('tClock',campus?clockText(campusMinutes()%1440).padStart(5,'0'):clockText(lunch?Math.max(0,Math.ceil(SHIFT_END-S.time)):Math.floor(S.time)));
   setLabel("tCredits",META.credits);
@@ -2186,12 +2204,14 @@ const MODE_INFO={
     "6 分钟内按站名抢送，每送达一件得 1 分。",
     "第 45 秒食堂爆单，全校站点陆续开放。",
     "站点满仓会漏单，优先疏通积压最重的站。",
-    "开局 3 条低空航线许可，最多补到 6 条。"]},
+    "开局 3 条低空航线许可，最多补到 6 条。",
+    "没有爆仓限制，只有 6 分钟倒计时；满仓只影响漏单。"]},
   free:{title:"南开的一天 · 无限模式",rules:[
     "从校园时间 06:30 开始，6 分钟走完 24 小时。",
     "按形状送件；两条线共站时可以中转。",
     "早餐、午餐、晚餐三个高峰，夜间单量回落。",
-    "每分钟轮换禁飞、爆单、检修；积压 35 秒结束。"]}
+    "每分钟轮换禁飞、爆单、检修。",
+    "任一站点满仓连续 35 秒，本班立即结束。"]}
 };
 let modePick="lunch";
 function openMode(mode){
