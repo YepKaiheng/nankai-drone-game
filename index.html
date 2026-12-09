@@ -4,7 +4,7 @@
 button{font:inherit;color:inherit;cursor:pointer;background:#f9f9f0;border:1px solid #c2c9b8;border-radius:4px;padding:6px 12px}button:hover{background:#eeeedd}button:focus-visible,summary:focus-visible{outline:2px solid #70415e;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
 #wrap{width:min(1600px,100%);margin:0 auto;padding:14px 18px 9px}.head{display:flex;align-items:center;gap:20px;min-height:78px;padding:5px 4px 14px}.brand{color:#583148;font:700 32px SimSun,"Songti SC",serif;letter-spacing:3px;white-space:nowrap}.campus{border-left:1px solid #adb5a4;padding-left:16px;color:#596a58}.stats{margin-left:auto;display:flex;gap:22px}.stats span{white-space:nowrap;color:#616853;font-size:12px}.stats b{margin-left:5px;font:600 19px Consolas,monospace;color:#313c2e}.tools{display:flex;gap:5px}.stage{position:relative;overflow:hidden;border:1px solid #aebba8;border-radius:6px;background:#e3e9d9}.stage canvas{width:100%;height:auto;display:block;cursor:crosshair;touch-action:manipulation}.strip{display:flex;align-items:center;gap:14px;border-bottom:1px solid #b9c4b0;padding:13px 3px;color:#4f5b4c;min-height:63px}.layers{display:flex;gap:4px}.layers button{min-width:61px;font:600 14px Consolas,monospace;padding:7px 8px}.layers .locked{opacity:.4}.strip #drawStatus{flex:1;font-size:13px}.colophon{display:flex;justify-content:space-between;margin:8px 2px;color:#63705e;font-size:12px}.colophon a{color:inherit}.hidden,[hidden]{display:none!important}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#34422d55;z-index:8}.modal,dialog{background:#fcfbf2;color:#30392e;border:1px solid #a1ad99;border-radius:6px;box-shadow:0 5px 25px #414b3433;padding:21px 24px;max-width:min(410px,91%)}.modal h1,.modal h2,dialog h2{font:700 24px SimSun,serif;margin:0 0 12px;color:#553044}.modal p,dialog p{line-height:1.7;margin:9px 0}.big{background:#62354e;color:white;border-color:#62354e;margin-top:9px;padding:8px 18px}.big:hover{background:#75425e}.choices{display:grid;gap:5px}.choices button{text-align:left}.choices span{font-size:12px}.introBox{inset:auto auto 5% 2.5%;place-items:start;background:none}.introBox .modal{width:276px;padding:16px 19px}.introBox h1{font-size:24px}.introBox .modal p{font-size:13px}.introBox button{width:100%}
-#toastBox,#pendingHint,#choiceMenu{position:absolute;z-index:7}#toastBox{pointer-events:none;right:12px;top:12px;display:grid;gap:4px;justify-items:end}.toast,#pendingHint{background:#fffdf1ed;border:1px solid #bac4af;padding:6px 10px;font-size:13px;border-radius:3px}.toast.warn{color:#863427;border-color:#b27861}#pendingHint{top:12px;left:12px;display:none}#choiceMenu{display:grid;padding:4px;border-radius:5px;background:#f9faed;box-shadow:0 3px 10px #343e2b33}#statGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}dialog::backdrop{background:#323d3266}dialog{line-height:1.8}dialog h2{margin:0}dialog p b{color:#543345}.mapcaption{pointer-events:none;position:absolute;top:15px;left:18px;color:#596751;font:600 15px SimSun,serif;letter-spacing:2px}#tStations{font-size:inherit}#helpButton{white-space:nowrap}#finish{color:#543345;border-color:#8e7384}
+#toastBox,#pendingHint,#choiceMenu{position:absolute;z-index:7}#toastBox{pointer-events:none;right:12px;top:12px;display:grid;gap:4px;justify-items:end}.toast,#pendingHint{background:#fffdf1ed;border:1px solid #bac4af;padding:6px 10px;font-size:13px;border-radius:3px}.toast.warn{color:#863427;border-color:#b27861}#pendingHint{top:12px;right:12px;display:none}#choiceMenu{display:grid;padding:4px;border-radius:5px;background:#f9faed;box-shadow:0 3px 10px #343e2b33}#statGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}dialog::backdrop{background:#323d3266}dialog{line-height:1.8}dialog h2{margin:0}dialog p b{color:#543345}.mapcaption{pointer-events:none;position:absolute;top:15px;left:18px;color:#596751;font:600 15px SimSun,serif;letter-spacing:2px}#tStations{font-size:inherit}#helpButton{white-space:nowrap}#finish{color:#543345;border-color:#8e7384}
 @media(max-width:950px){.stats{gap:8px}.head{gap:8px}.campus{display:none}.strip{flex-wrap:wrap;gap:6px}.head button{padding:5px 8px}}@media(max-width:700px){#wrap{padding:6px}.head{flex-wrap:wrap;min-height:60px}.brand{font-size:24px}.stats{gap:5px}.stats b{font-size:14px}.tools{width:100%}.introBox{inset:6px auto auto 6px}.introBox .modal{padding:8px;max-width:205px}.introBox h1{font-size:18px;margin:0}.introBox .modal p{margin:2px 0}.introBox button{margin:3px 0}.layers button{min-width:40px}.strip #drawStatus{flex-basis:100%}.mapcaption{display:none}.colophon{flex-wrap:wrap}}
 #landmark{width:min(800px,94vw);max-width:94vw;padding:0;overflow:hidden}
 #landmark header{padding:18px 24px 9px;display:flex;align-items:center;justify-content:space-between}#landmark header h2{margin:0;color:#533548}
@@ -62,7 +62,7 @@ body{background:#e9e6da;background-image:none}
 
 button:focus-visible,summary:focus-visible{outline:2px dashed #322f29;outline-offset:3px}.head summary:focus-visible{outline-color:var(--accent-light)}
 #pendingHint,.pickDesk{background:#252329;color:#fffbed;border:0;box-shadow:4px 4px 0 #25232945;padding:0;line-height:1.4}
-#pendingHint:not([hidden]){display:block;left:12px;top:12px;width:min(338px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain}
+#pendingHint:not([hidden]){display:block;right:12px;left:auto;top:12px;width:min(338px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain}
 .pickHeading{padding:10px 12px 9px;display:flex;justify-content:space-between;align-items:baseline;gap:6px;border-bottom:1px solid #6a675a}
 .pickHeading h3{font-size:16px;color:var(--accent-light);margin:0}.pickHeading h3:focus{outline:0}.pickHeading small{font:600 12px Consolas,'Microsoft YaHei',sans-serif;color:#dedbcc}
 .targetList{padding:3px 10px 7px;display:grid}
@@ -72,7 +72,7 @@ button:focus-visible,summary:focus-visible{outline:2px dashed #322f29;outline-of
 .airRow .changeDuty{justify-self:end;background:transparent;border:0;border-bottom:2px solid var(--ink);box-shadow:none;min-height:32px;font-size:13px;padding:3px 1px}.airRow .changeDuty:hover,.airRow .changeDuty[aria-expanded=true]{background:var(--accent-light)}
 .airRow{grid-template-columns:64px minmax(100px,1fr) minmax(95px,1fr) auto}.airRow .pickDesk{grid-column:1/-1;width:100%;margin:5px 0}.pickDesk .targetList{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 14px}
 #help{max-height:90dvh;overflow:auto}
-@media(max-width:700px){.airRow{grid-template-columns:36px minmax(72px,1fr) minmax(72px,1fr) auto}.airRow .changeDuty{font-size:12px}.stage:has(#pendingHint:not([hidden])){overflow:visible}#pendingHint:not([hidden]){position:relative;top:auto;left:auto;width:100%;max-width:100%;max-height:240px;box-shadow:none}.pickHeading{padding:7px 10px}.targetList{padding:2px 7px}}
+@media(max-width:700px){.airRow{grid-template-columns:36px minmax(72px,1fr) minmax(72px,1fr) auto}.airRow .changeDuty{font-size:12px}.stage:has(#pendingHint:not([hidden])){overflow:visible}#pendingHint:not([hidden]){position:relative;top:auto;left:auto;right:auto;width:100%;max-width:100%;max-height:240px;box-shadow:none}.pickHeading{padding:7px 10px}.targetList{padding:2px 7px}}
 
 #reward{width:min(575px,94vw)}#reward .choices{grid-template-columns:repeat(2,minmax(0,1fr))}.stats small{font:inherit}#shiftStatus.alert{color:#8c311e;border-left:4px solid #bf5d33;padding-left:7px}
 @media(max-width:700px){.briefBody p{margin:2px 0}.introBox #freeStart{margin-top:1px}}
@@ -505,7 +505,7 @@ const DRONE_KINDS = {
 const ACC = 130;            // 加速度 px/s²（梯形速度曲线）
 const CFG = {
   dwell:1.8, queueCap:9, overloadTime:35,
-  maxRouteLen:10, stationStart:5, allowEvery:90,
+  maxRouteLen:Infinity, stationStart:5, allowEvery:90,
 };
 
 // 禁飞高楼（仅 2 处；画的是全楼，判定用内缩核心区）
@@ -641,6 +641,21 @@ function normalizeDrones(route){
 }
 
 // 段拖拽插入：检查把 st 插入 route 的第 idx 段（stations[idx]→stations[idx+1]）是否合法
+function dragRemoveCandidate(route, idx, from, to){
+  const n=route.stations.length;
+  if(n<3)return null;
+  const far=(idx+1)%n;
+  if(!route.loop && (far===0||far===n-1))return null;   // 开放线端点不移除
+  const target=route.stations[far];
+  const vx=to.x-from.x,vy=to.y-from.y,len=Math.hypot(vx,vy);
+  if(len<26)return null;
+  const dx=to.x-target.x,dy=to.y-target.y;
+  const along=(dx*vx+dy*vy)/len, across=Math.abs(dx*vy-dy*vx)/len;
+  if(along<=8||across>=18)return null;                   // 必须真正越过该站
+  const A=route.stations[idx],C=route.stations[(far+1)%n];
+  const nf=segHitsNoFly(A,C,route.layer);
+  return {st:target,ok:!nf,name:nf?nf.name:""};
+}
 function dragInsertValid(route, idx, st){
   if(route.stations.includes(st)) return {ok:false, name:"该站已在此航线上"};
   const pts = routePts(route);
@@ -706,7 +721,7 @@ function orderAircraft(d,target){
 function addRoute(stationList,layer,loop){
   const issue=routeLimitReason(layer);
   if(issue){toast(issue,'warn');return false}
-  if(stationList.length<(loop?3:2)||stationList.length>CFG.maxRouteLen||new Set(stationList).size!==stationList.length)return false;
+  if(stationList.length<(loop?3:2)||new Set(stationList).size!==stationList.length)return false;
   for(let i=1;i<stationList.length+(loop?1:0);i++){
     const blocked=segHitsNoFly(stationList[i-1],stationList[i%stationList.length],layer);
     if(blocked){toast('无法开线：'+blocked.name,'warn');return false}
@@ -883,9 +898,7 @@ function stationSpawnLogic(dt){
   if(S.stationTimer > 0) return;
   const interval = Math.max(28, 55 - S.time/60);
   S.stationTimer = shift==='lunch'?9:interval*(0.8+0.4*Math.random());
-  // Two canteens serve the first lunch even when the rest of the network grows randomly.
-  const nextKitchen=shift==='free'&&inactive.find(st=>st.name==='三食堂');
-  const st=nextKitchen||chooseOne(inactive);
+  const st=chooseOne(inactive);
   st.active = true;
   renderBG();
   toast(" 新站点开通："+st.name+"", "good");
@@ -1156,6 +1169,7 @@ cv.addEventListener("mousemove", e=>{
   if(dragCtx){
     dragCtx.mouse = p;
     dragCtx.hoverSt = hoverSt;
+    dragCtx.remove = dragRemoveCandidate(dragCtx.route, dragCtx.idx, {x:dragCtx.sx,y:dragCtx.sy}, p);
     if(!dragCtx.moved && Math.hypot(p.x-dragCtx.sx, p.y-dragCtx.sy) > 6) dragCtx.moved = true;
     cv.style.cursor = "grabbing";
     return;
@@ -1180,7 +1194,7 @@ cv.addEventListener("mousedown", e=>{
     if(d<bd){ bd=d; best=i; }
   }
   if(best<0) return;
-  dragCtx = {route:r, idx:best, mouse:p, hoverSt:null, sx:p.x, sy:p.y, moved:false};
+  dragCtx = {route:r, idx:best, mouse:p, hoverSt:null, remove:null, sx:p.x, sy:p.y, moved:false};
 });
 
 cv.addEventListener("mouseup", e=>{
@@ -1190,15 +1204,28 @@ cv.addEventListener("mouseup", e=>{
   if(!ctx.moved) return;                 // 视为普通点击，不处理
   didDrag = true;                        // 抑制随后的 click
   const st = ctx.hoverSt || stationAt(ctx.mouse);
-  if(!st) return;                        // 没拖到站点上，取消
-  const v = dragInsertValid(ctx.route, ctx.idx, st);
-  if(!v.ok){ toast("无法插入："+v.name, "warn"); return; }
-  if(ctx.route.stations.length >= CFG.maxRouteLen){ toast("航线最多 "+CFG.maxRouteLen+" 站", "warn"); return; }
-  ctx.route.stations.splice(ctx.idx+1, 0, st);
-  normalizeDrones(ctx.route);
-  recomputeReach();
-  toast("已在线路中插入 "+st.name+" 站", "good");
-  updateHUD();
+  const v = st ? dragInsertValid(ctx.route, ctx.idx, st) : null;
+  if(st && v.ok){
+    ctx.route.stations.splice(ctx.idx+1, 0, st);
+    normalizeDrones(ctx.route);
+    recomputeReach();
+    toast("已在线路中插入 "+st.name+" 站", "good");
+    updateHUD();
+    return;
+  }
+  if(ctx.remove && ctx.remove.st){
+    if(!ctx.remove.ok){ toast("无法移除："+ctx.remove.name, "warn"); return; }
+    const i=ctx.route.stations.indexOf(ctx.remove.st);
+    if(i>=0){
+      ctx.route.stations.splice(i,1);
+      normalizeDrones(ctx.route);
+      recomputeReach();
+      toast("已移除 "+ctx.remove.st.name+" 站，前后直连", "good");
+      updateHUD();
+    }
+    return;
+  }
+  if(st && v && !v.ok){ toast("无法插入："+v.name, "warn"); }
 });
 
 cv.addEventListener("click", e=>{
@@ -1228,7 +1255,6 @@ cv.addEventListener("click", e=>{
       return;
     }
     if(ds.includes(st)){ toast("该站已在本次航线中"); return; }
-    if(ds.length >= CFG.maxRouteLen){ toast("航线最多 "+CFG.maxRouteLen+" 站"); return; }
     const last = ds[ds.length-1];
     const blk = segHitsNoFly(last,st,drawing.layer);
     if(blk){ toast("无法连接："+blk.name+"（红色虚线）", "warn"); return; }
@@ -1345,13 +1371,11 @@ document.getElementById("btnPause").addEventListener("click", ()=>{
 const SHIFT_END=360, LUNCH_PEAK=45, HUB_LIMIT=2;
 const SHAPENAMES=["圆形","三角","方形","五边形","星形"];
 let shift="free",detailAngle=.18,reopenClock=false;
-const lunchOpening=['学者公寓','西区公寓','体育场','学生第二食堂','文中馆','新开湖','伯苓楼','主教学楼','学生活动中心','三食堂'];
 function chooseOne(items){return items[Math.floor(Math.random()*items.length)]}
 function address(st){return shift==='lunch'?st.id:st.type}
 function parcelShape(to){return shift==='lunch'?S.stations[to].type:to}
 // Six simulation minutes cover one campus day, starting at breakfast.
 const campusStartMinute=6*60+30;
-const campusOpening=['学者公寓','学生第二食堂','主教学楼','学生活动中心','新体育馆'];
 const dailyPeriods=[
   {at:0, label:'夜间',       rate:.32, extra:{}},
   {at:6*60, label:'早餐',    rate:.78, extra:{dining:6, housing:2}},
@@ -1387,14 +1411,26 @@ function postOrder(st,active){
   const candidates=shift==='lunch'&&Math.random()<.45?others.sort((a,b)=>dist(st,a)-dist(st,b)).slice(0,3):others;
   st.q.push(address(chooseOne(candidates)));
 }
+function randomizeOpening(mode){
+  const count=mode==='lunch'?10:5;
+  S.stations.forEach(st=>{st.active=false;st.role=stationRole(st)});
+  // 保底：至少各有一个食堂与公寓（自由班再加一个教学），其余全部随机
+  const roles=mode==='lunch'?['dining','housing']:['dining','housing','teaching'];
+  for(const role of roles){
+    const pool=S.stations.filter(st=>!st.active&&st.role===role);
+    if(pool.length)chooseOne(pool).active=true;
+  }
+  while(S.stations.filter(st=>st.active).length<count){
+    const pool=S.stations.filter(st=>!st.active);
+    if(!pool.length)break;
+    chooseOne(pool).active=true;
+  }
+}
 function setUpShift(mode){
   shift=mode;S.missed=0;S.nextPeakOrder=LUNCH_PEAK;S.incident=null;S.incidentNumber=0;
-  if(mode==='lunch'){
-    S.stations.forEach(st=>st.active=lunchOpening.includes(st.name));
-    S.stationTimer=8;S.nextMilestone=15;
-  }else{
-    S.stations.forEach(st=>{st.active=campusOpening.includes(st.name);st.role=stationRole(st)});
-  }
+  randomizeOpening(mode);
+  if(mode==='lunch'){S.stationTimer=8;S.nextMilestone=15}
+
   renderBG();
   S.lastMilestone=0;
   const active=S.stations.filter(st=>st.active);
@@ -2764,7 +2800,18 @@ function render(){
     ctx.strokeStyle = col; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
     ctx.globalAlpha = 1;
-    if(dragCtx.hoverSt){
+    if(dragCtx.remove && dragCtx.remove.st && !(dragCtx.hoverSt && !dragCtx.route.stations.includes(dragCtx.hoverSt))){
+      const rm=dragCtx.remove, i=pts.indexOf({x:rm.st.x,y:rm.st.y});
+      const far=(dragCtx.idx+1)%pts.length, B=pts[far], A=pts[dragCtx.idx], C=pts[(far+1)%pts.length];
+      ctx.strokeStyle=rm.ok?"#3ed598":"#ff4d55";ctx.globalAlpha=.9;ctx.lineWidth=2.5;ctx.setLineDash([4,6]);
+      ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(C.x,C.y);ctx.stroke();
+      ctx.setLineDash([]);ctx.globalAlpha=1;
+      ctx.strokeStyle="#ff4d55";ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.arc(B.x,B.y,20,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle="#ff4d55";ctx.fillRect(B.x-6,B.y-1.6,12,3.2);
+      ctx.fillStyle="#ff4d55";ctx.font="bold 11px Microsoft YaHei";ctx.textAlign="center";
+      ctx.fillText(rm.ok?"松开移除 "+rm.st.name:"禁飞 · 无法移除",B.x,B.y-27);
+    } else if(dragCtx.hoverSt){
       const v = dragInsertValid(dragCtx.route, dragCtx.idx, dragCtx.hoverSt);
       ctx.strokeStyle = v.ok ? "#3ed598" : "#ff4d55";
       ctx.globalAlpha = 0.9; ctx.lineWidth = 2.5; ctx.setLineDash([4,6]);
@@ -2792,7 +2839,7 @@ function render(){
     ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     const lastPt = ds[ds.length-1];
     // 悬停预览：绿虚线=可连，红虚线=禁飞
-    if(hoverSt && !ds.includes(hoverSt) && ds.length < CFG.maxRouteLen){
+    if(hoverSt && !ds.includes(hoverSt)){
       const blk = segHitsNoFly(lastPt,hoverSt,drawing.layer);
       ctx.strokeStyle = blk ? "#ff4d55" : "#3ed598";
       ctx.globalAlpha = 0.9; ctx.lineWidth = 2; ctx.setLineDash([4,6]);
@@ -2828,10 +2875,15 @@ function render(){
     if(!st.active) continue;
     const onRoute = S.routes.some(r=>r.drones.length&&r.stations.includes(st));
     drawPressure(st);
-    drawShape(st.x,st.y,12,st.type,'#fffdf2',onRoute?'#353632':'#76776b',hoverSt===st?3.8:2.5);
+    const baseR=st.hub?17:12;
     if(st.hub){
-      ctx.save();ctx.fillStyle='#29262c';ctx.fillRect(st.x+13,st.y-24,16,15);ctx.fillStyle='#f0caed';ctx.font='bold 11px Microsoft YaHei';ctx.textAlign='center';ctx.fillText('枢',st.x+21,st.y-13);ctx.restore();
+      ctx.save();
+      ctx.strokeStyle='#e8c15a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(st.x,st.y,baseR+5,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#141018';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(st.x,st.y,baseR+8.5,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;ctx.beginPath();ctx.arc(st.x+Math.cos(a)*(baseR+6.8),st.y+Math.sin(a)*(baseR+6.8),1.9,0,Math.PI*2);ctx.fillStyle='#141018';ctx.fill()}
+      ctx.restore();
     }
+    drawShape(st.x,st.y,baseR,st.type,'#fffdf2',onRoute?'#353632':'#76776b',hoverSt===st?3.8:2.5);
     // 储货吊舱（随主题配色的编号罐）
     for(let i=0;i<st.pods;i++){
       const px=st.x+21+i*10,py=st.y+5;
