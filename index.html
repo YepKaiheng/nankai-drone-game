@@ -1430,7 +1430,8 @@ const byId=id=>document.getElementById(id);
 
 // ======================= 局外成长：积分 · 商店 · 皮肤 · 道具卡 =======================
 const PREVIEW_MODE=/[?&]preview\b/.test(location.search)||location.hash.includes("preview");
-const META_KEY=PREVIEW_MODE?"nkair_preview_meta":"nkair_meta_v1";
+const SHOP_TEST=/[?&]buy\b/.test(location.search)||location.hash.includes("buy");
+const META_KEY=PREVIEW_MODE?"nkair_preview_meta":SHOP_TEST?"nkair_buytest_meta":"nkair_meta_v1";
 const THEME_DEFAULT={"--lotus":"#6d1b8f","--lotus-deep":"#3d0850","--accent-light":"#e6ccf6","--tint":"#f4e9fb","--yellow":"#d9b8ef","--lime":"#f1e4fa","--ink":"#141018","--paper":"#fffdf7"};
 const HOME_SKINS=[
   {id:"lotus",name:"紫莲",price:0,desc:"默认主题：干净的紫 + 浅紫 + 纸白 + 墨黑，不加杂色。",vars:{}},
@@ -1573,6 +1574,19 @@ function seedPreview(){
     {mode:"lunch",score:29,time:360,rate:4.8,at:now-100*60*min},
     {mode:"free",score:78,time:360,rate:13.0,at:now-120*60*min}
   ];
+  saveMeta();
+}
+
+// —— 购买测试：金币充足、皮肤全部未解锁，每次刷新重置 ——
+function seedShopTest(){
+  if(!SHOP_TEST)return;
+  META.credits=999999;META.earned=0;META.runs=0;
+  META.ownedHome=["lotus"];META.ownedDrone=["classic"];
+  META.home="lotus";META.drone="classic";
+  META.items={clear:0,boost:0,permit:0,relief:0};
+  META.best={lunch:0,free:0};META.bestRate=0;
+  META.totals={delivered:0,minutes:0,lunch:0,free:0};
+  META.history=[];META.medals=[];META.medalAt={};
   saveMeta();
 }
 function starPath(cx,cy,R,r,n){
@@ -2207,6 +2221,58 @@ function hexMix(c1,c2,t){
   const d=[0,2,4].map(i=>parseInt(g.slice(i,i+2),16));
   return "rgb("+a.map((v,i)=>Math.round(v+(d[i]-v)*t)).join(",")+")";
 }
+function paintRotor(c,mx,my,rad,ang,i,style,skin){
+  const edge=skin.edge||"#3f4d48",hub=skin.cockpit||"#e2d9c7",hue=(ang*57)%360;
+  const bladeCol=style==="classic"?"rgba(70,90,84,.88)":style==="tech"?"rgba(159,248,255,.92)":
+    style==="cute"?"#ffc2d4":style==="panda"?"#3a332c":style==="ghost"?"rgba(210,245,255,.6)":
+    style==="haitang"?"#f1a7c4":style==="ginkgo"?"#d8b04a":style==="koi"?"#e8622d":
+    style==="paper"?"#dfe6ee":style==="lotus"?"#e3c4f7":style==="nku"?"#b987e0":
+    "hsl("+Math.floor((hue+i*70)%360)+",82%,62%)";
+  const shape={cute:"petal",panda:"leaf",haitang:"petal",lotus:"petal",ginkgo:"fan",paper:"paper",tech:"paddle",koi:"petal"}[style]||"line";
+  const count={tech:3,cute:4,panda:4,haitang:5,lotus:3,rainbow:3}[style]||2;
+  if(style==="tech"){
+    c.beginPath();
+    for(let k=0;k<6;k++){const aa=Math.PI/3*k,px=mx+Math.cos(aa)*(rad+1.3),py=my+Math.sin(aa)*(rad*.8+1);k?c.lineTo(px,py):c.moveTo(px,py)}
+    c.closePath();c.strokeStyle="rgba(62,242,255,.7)";c.lineWidth=.95;c.stroke();
+  }else if(style==="ghost"){
+    c.setLineDash([2,2]);c.beginPath();c.ellipse(mx,my,rad+1.4,rad*.8+1.1,0,0,Math.PI*2);
+    c.strokeStyle="rgba(190,240,255,.55)";c.lineWidth=.9;c.stroke();c.setLineDash([]);
+  }else if(style==="cute"||style==="haitang"||style==="panda"){
+    const col=style==="haitang"?"rgba(241,167,196,.55)":style==="panda"?"rgba(200,198,190,.55)":"rgba(255,208,220,.62)";
+    for(let k=0;k<8;k++){const aa=k*Math.PI/4;
+      c.beginPath();c.arc(mx+Math.cos(aa)*(rad+.85),my+Math.sin(aa)*(rad*.68+.65),1.15,0,Math.PI*2);
+      c.fillStyle=col;c.fill();c.strokeStyle="rgba(20,20,25,.25)";c.lineWidth=.3;c.stroke()}
+  }else if(style==="lotus"){
+    for(let k=0;k<6;k++){const aa=k*Math.PI/3;
+      c.save();c.translate(mx,my);c.rotate(aa);
+      c.beginPath();c.ellipse(rad+1.15,0,1.75,1.05,0,0,Math.PI*2);
+      c.fillStyle="rgba(227,196,247,.7)";c.fill();c.strokeStyle="#e8c15a";c.lineWidth=.32;c.stroke();c.restore()}
+  }else if(style==="nku"){
+    c.beginPath();c.ellipse(mx,my,rad+1.2,rad*.8+1,0,0,Math.PI*2);
+    c.strokeStyle="rgba(232,193,90,.8)";c.lineWidth=1.05;c.stroke();
+  }else{
+    c.beginPath();c.ellipse(mx,my,rad+.9,rad*.78+.75,0,0,Math.PI*2);
+    c.strokeStyle="rgba(70,84,76,.24)";c.lineWidth=1.05;c.stroke();
+  }
+  c.beginPath();c.ellipse(mx,my,rad,rad*.76,0,0,Math.PI*2);
+  c.fillStyle=style==="tech"?"rgba(22,42,64,.92)":style==="ghost"?"rgba(230,246,255,.42)":
+    (style==="cute"||style==="panda")?"rgba(255,255,255,.72)":"rgba(228,234,228,.9)";
+  c.fill();c.strokeStyle=style==="tech"?"#3ef2ff":"rgba(92,106,98,.9)";c.lineWidth=.7;c.stroke();
+  for(let b=0;b<count;b++){
+    const aa=ang+b*2*Math.PI/count;
+    c.save();c.translate(mx,my);c.rotate(aa);
+    if(shape==="line"){c.beginPath();c.moveTo(-rad*.92,0);c.lineTo(rad*.92,0);c.strokeStyle=bladeCol;c.lineWidth=1.2;c.lineCap="round";c.stroke()}
+    else if(shape==="paddle"){c.beginPath();c.ellipse(rad*.52,0,rad*.42,1.45,0,0,Math.PI*2);c.fillStyle=bladeCol;c.fill()}
+    else if(shape==="petal"){c.beginPath();c.ellipse(rad*.55,0,rad*.45,1.55,0,0,Math.PI*2);c.fillStyle=bladeCol;c.fill();c.strokeStyle="rgba(20,20,25,.22)";c.lineWidth=.3;c.stroke()}
+    else if(shape==="leaf"){c.beginPath();c.ellipse(rad*.5,0,rad*.5,1.15,.55,0,Math.PI*2);c.fillStyle=bladeCol;c.fill()}
+    else if(shape==="fan"){c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(rad*.5,-2.2,rad*.95,0);c.quadraticCurveTo(rad*.5,2.2,0,0);c.fillStyle=bladeCol;c.fill()}
+    else if(shape==="paper"){c.beginPath();c.moveTo(0,0);c.lineTo(rad*.95,-1.05);c.lineTo(rad*.76,.85);c.closePath();c.fillStyle=bladeCol;c.fill();c.strokeStyle="#aab4bf";c.lineWidth=.3;c.stroke()}
+    c.restore();
+  }
+  c.beginPath();c.arc(mx,my,1.15,0,Math.PI*2);c.fillStyle=hub;c.fill();
+  c.strokeStyle=style==="tech"?"#3ef2ff":"rgba(20,20,25,.35)";c.lineWidth=.4;c.stroke();
+  if(style==="tech"){c.beginPath();c.arc(mx,my,rad*.55,0,Math.PI*2);c.strokeStyle="rgba(62,242,255,.35)";c.lineWidth=.6;c.stroke()}
+}
 function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOverride){
   c.save();c.translate(x,y);c.scale(scale,scale);c.rotate(heading);
   const heavy=kind==="heavy",fast=kind==="express";
@@ -2382,19 +2448,10 @@ function paintAircraft(c,x,y,heading,kind,routeColor,phase,loaded,scale=1,skinOv
     poly([[-2.8,3.6],[1.2,3.6],[.6,5.8],[-2.4,5.8]],grad(0,3,0,6,"#d9a45f","#b37a3a"),"#6b4a2a",.8);
     line(-2.3,4.7,.9,4.7,"rgba(255,250,235,.75)",.6);
   }
-  // 旋翼（浮于机身之上）
+  // 旋翼（浮于机身之上，按皮肤定制桨叶与护罩）
   for(let i=0;i<motors.length;i++){
     const [mx,my]=motors[i],rad=heavy?4.5:fast?3.9:4.1;
-    ring(mx,my,rad+.95,rad*.78+.8,tech?"rgba(62,242,255,.32)":"rgba(70,84,76,.26)",1.15);
-    disk(mx,my,rad,rad*.76,tech?"rgba(22,42,64,.92)":ghost?"rgba(230,246,255,.5)":"rgba(228,234,228,.92)");
-    ring(mx,my,rad,rad*.76,tech?"#3ef2ff":"#5c6a62",.7);
-    const a=phase*(i%2?1:-1)*2+i*1.7;
-    for(const off of [0,Math.PI/2]){
-      const aa=a+off,dx=Math.cos(aa)*rad*.92,dy=Math.sin(aa)*rad*.7;
-      line(mx-dx,my-dy,mx+dx,my+dy,tech?"rgba(159,248,255,.9)":"rgba(70,90,84,.85)",1.25);
-    }
-    disk(mx,my,1.15,1.15,tech?"#eaffff":"#e2d9c7");
-    ring(mx,my,1.15,1.15,tech?"#3ef2ff":"#7b877e",.5);
+    paintRotor(c,mx,my,rad,phase*(i%2?1:-1)*2+i*1.7,i,style,skin);
   }
   c.restore();
 }
@@ -2733,12 +2790,13 @@ advisory.addEventListener('close',()=>{
 // ======================= 启动 =======================
 resizeMap();
 seedPreview();
+seedShopTest();
 applyHomeSkin(META.home);
 newGame();
-if(PREVIEW_MODE){
+if(PREVIEW_MODE||SHOP_TEST){
   const badge=document.createElement("div");
   badge.className="previewBadge";
-  badge.textContent="全解锁预览 · 积分/皮肤/道具/荣誉全开 · 不影响正式存档";
+  badge.textContent=PREVIEW_MODE?"全解锁预览 · 积分/皮肤/道具/荣誉全开 · 不影响正式存档":"购买测试 · 积分 999999 · 皮肤未解锁 · 每次刷新重置";
   document.body.appendChild(badge);
 }
 refreshCredits();
