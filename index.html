@@ -1064,6 +1064,11 @@ function collectReward(key){
     S.pending={kind:'hub'};
     title='枢纽扩建名额';
     detail='继续后直接选择要扩建的站点，不再入库。';
+  }else if(key==='layer'){
+    if(S.layersUnlocked<LAYERS.length)S.layersUnlocked++;
+    buildLayerButtons();
+    title='已解锁 '+LAYERS[S.layersUnlocked-1].name+' 空域';
+    detail='现在可以按 2 键或点顶部空域按钮切到高空开线。';
   }else{
     S.store[key]=(S.store[key]||0)+1;stored=true;
     title='已收到：'+info.name;
