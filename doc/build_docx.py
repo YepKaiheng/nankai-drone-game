@@ -75,7 +75,7 @@ r=p.add_run('课程项目设计文档'); set_font(r,'黑体',13,True,(90,90,90))
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 r=p.add_run('南开空运 · 八里台'); set_font(r,'黑体',28,True,(20,20,20)); p.paragraph_format.space_after=Pt(8)
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
-r=p.add_run('校园低空物流调度仿真'); set_font(r,'黑体',16,False,(60,60,60)); p.paragraph_format.space_after=Pt(30)
+r=p.add_run('南开八里台迷你无人机调度'); set_font(r,'黑体',16,False,(60,60,60)); p.paragraph_format.space_after=Pt(30)
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 r=p.add_run('— 低空经济 × 具身智能 × 校园配送 —'); set_font(r,'宋体',10.5,False,(120,120,120)); p.paragraph_format.space_after=Pt(60)
 
@@ -251,7 +251,7 @@ while i < len(lines):
 settings=doc.settings.element
 up=OxmlElement('w:updateFields'); up.set(qn('w:val'),'true'); settings.append(up)
 doc.core_properties.title='南开空运·八里台：校园低空物流调度仿真'
-doc.core_properties.subject='课程项目设计文档'
+doc.core_properties.subject='南开八里台迷你无人机调度 · 课程项目设计文档'
 doc.core_properties.author='课程项目组'
 doc.core_properties.keywords='低空经济;具身智能;无人机物流;调度仿真'
 doc.core_properties.comments='由项目源码与运行截图整理'
