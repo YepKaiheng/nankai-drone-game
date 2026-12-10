@@ -173,7 +173,7 @@ while i < len(lines):
         p.paragraph_format.first_line_indent=Cm(0); p.paragraph_format.space_before=Pt(6); p.paragraph_format.keep_with_next=True
         run=p.add_run(); base=os.path.basename(img)
         wmap={'main2.png':15.2,'mode.png':14,'arch3.png':13.5,'themes.png':15.2,'home_shop.png':13,
-              'types.png':14,'shop2c.png':13,'unlock.png':9.5,'hub.png':10.5,'dispatch.png':14,
+              'types.png':14,'shop2c.png':13,'unlock.png':9.5,'hub.png':10.5,'dispatch.png':14,'fig_growth.png':15.2,'fig_fleet.png':15.2,'fig_events.png':15.2,
               'overload.png':11,'incident.png':11,'reward_pick.png':9,'reward_receipt.png':7.2}
         if base.startswith('event_'): w=9.5
         else: w=wmap.get(base,13.5)
