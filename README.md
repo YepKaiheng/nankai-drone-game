@@ -6,7 +6,8 @@
 
 ## 下载
 
-- **Windows 便携版 exe**：https://github.com/YepKaiheng/nankai-drone-game/releases/tag/v1.0.0
+- **Windows 便携版 exe**：https://github.com/YepKaiheng/nankai-drone-game/releases/download/v1.0.0/Nankai-Drone-Balitai-1.0.0.exe
+- **Release 页面**：https://github.com/YepKaiheng/nankai-drone-game/releases/tag/v1.0.0
 - **课程设计文档**：仓库内 `南开空运-课程项目设计文档.docx` / `南开空运-课程项目设计文档-最终版.pdf`
 - **在线版**：https://nankai-drone-game.vercel.app
 
