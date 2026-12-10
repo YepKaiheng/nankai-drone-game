@@ -1,0 +1,44 @@
+{
+  "name": "nankai-drone-desktop",
+  "version": "1.0.0",
+  "description": "南开空运 · 八里台：南开八里台迷你无人机调度（桌面版）",
+  "main": "main.js",
+  "author": "Nankai Drone Project",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "cn.edu.nankai.drone",
+    "productName": "南开空运",
+    "artifactName": "南开空运-八里台-${version}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "icon.ico",
+      "app/**/*"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "南开空运-八里台-${version}.exe",
+      "unpackDirName": "NankaiDrone"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
