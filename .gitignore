@@ -8,3 +8,12 @@ Desktop.ini
 .idea/
 
 .vercel
+
+# Desktop build
+desktop/node_modules/
+desktop/release*/
+desktop/mini/
+dist/
+desktop/boot_fixed.txt
+desktop/mini_boot.txt
+desktop/chromium.log
