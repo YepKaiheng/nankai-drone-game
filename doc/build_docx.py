@@ -14,27 +14,32 @@ OUT=os.path.join(ROOT,'南开空运-课程项目设计文档.docx')
 doc=Document()
 sec=doc.sections[0]
 sec.page_width=Cm(21); sec.page_height=Cm(29.7)
-sec.left_margin=sec.right_margin=Cm(2.6)
-sec.top_margin=Cm(2.5); sec.bottom_margin=Cm(2.4)
+sec.left_margin=Cm(3.0);sec.right_margin=Cm(2.5)
+sec.top_margin=Cm(2.54); sec.bottom_margin=Cm(2.54)
 sec.different_first_page_header_footer=True
 
 def set_font(run,name='宋体',size=None,bold=None,color=None):
-    run.font.name=name
-    run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),name)
+    if name=='宋体':
+        run.font.name='Times New Roman'; east='宋体'
+    elif name=='Consolas':
+        run.font.name='Consolas'; east='宋体'
+    else:
+        run.font.name=name; east=name
+    run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),east)
     if size: run.font.size=Pt(size)
     if bold is not None: run.font.bold=bold
     if color: run.font.color.rgb=RGBColor(*color)
 
 # 样式
 normal=doc.styles['Normal']
-normal.font.name='宋体'; normal.font.size=Pt(10.5)
+normal.font.name='Times New Roman'; normal.font.size=Pt(12)
 normal._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),'宋体')
 normal.paragraph_format.line_spacing=1.5
 normal.paragraph_format.space_before=Pt(0)
-normal.paragraph_format.space_after=Pt(3)
-normal.paragraph_format.first_line_indent=Cm(0.74)
+normal.paragraph_format.space_after=Pt(0)
+normal.paragraph_format.first_line_indent=Cm(0.85)
 
-heads={'Heading 1':(16,16,8),'Heading 2':(13,12,6),'Heading 3':(11.5,9,4)}
+heads={'Heading 1':(16,18,12),'Heading 2':(14,12,6),'Heading 3':(12,8,4)}
 for name,(size,before,after) in heads.items():
     st=doc.styles[name]
     st.font.name='黑体'; st._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),'黑体')
@@ -68,13 +73,13 @@ for _ in range(3): doc.add_paragraph()
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 r=p.add_run('课程项目设计文档'); set_font(r,'黑体',13,True,(90,90,90)); p.paragraph_format.space_after=Pt(18)
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
-r=p.add_run('南开空运 · 八里台'); set_font(r,'黑体',30,True,(20,20,20)); p.paragraph_format.space_after=Pt(8)
+r=p.add_run('南开空运 · 八里台'); set_font(r,'黑体',28,True,(20,20,20)); p.paragraph_format.space_after=Pt(8)
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 r=p.add_run('校园低空物流调度仿真'); set_font(r,'黑体',16,False,(60,60,60)); p.paragraph_format.space_after=Pt(30)
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 r=p.add_run('— 低空经济 × 具身智能 × 校园配送 —'); set_font(r,'宋体',10.5,False,(120,120,120)); p.paragraph_format.space_after=Pt(60)
 
-info=[('组　　号',''),('小组成员',''),('指导教师',''),('完成日期','2026 年 12 月')]
+info=[('课程名称',''),('项目名称','南开空运 · 八里台'),('组　　号',''),('小组成员',''),('指导教师',''),('完成日期','2026 年 12 月')]
 tbl=doc.add_table(rows=len(info),cols=2); tbl.alignment=WD_TABLE_ALIGNMENT.CENTER
 tbl.autofit=False
 for i,(k,v) in enumerate(info):
@@ -82,10 +87,12 @@ for i,(k,v) in enumerate(info):
     c0,c1=tbl.rows[i].cells
     c0.width=Cm(4.2); c1.width=Cm(7.5)
     p0=c0.paragraphs[0]; p0.alignment=WD_ALIGN_PARAGRAPH.RIGHT
-    r=p0.add_run(k+'：'); set_font(r,'宋体',11,False,(70,70,70))
+    r=p0.add_run(k+'：'); set_font(r,'宋体',12,False,(50,50,50))
     p1=c1.paragraphs[0]
-    r=p1.add_run(v if v else '＿＿＿＿＿＿＿＿＿＿'); set_font(r,'宋体',11,False,(30,30,30))
+    r=p1.add_run(v); set_font(r,'宋体',12,False,(30,30,30))
     for c in (c0,c1): c.paragraphs[0].paragraph_format.first_line_indent=Cm(0)
+    tcPr=c1._tc.get_or_add_tcPr(); tb=OxmlElement('w:tcBorders')
+    bt=OxmlElement('w:bottom'); bt.set(qn('w:val'),'single'); bt.set(qn('w:sz'),'6'); bt.set(qn('w:space'),'0'); bt.set(qn('w:color'),'000000'); tb.append(bt); tcPr.append(tb)
 # 去掉封面表格边框
 borders(tbl,0,'FFFFFF')
 
@@ -116,7 +123,7 @@ lines=open(SRC,encoding='utf-8').read().splitlines()
 start=next(i for i,l in enumerate(lines) if l.strip()=='## 摘要')
 lines=lines[start:]
 i=0
-def add_inline(p,text,size=10.5,color=None,bold_all=False):
+def add_inline(p,text,size=12,color=None,bold_all=False):
     parts=re.split(r'(\*\*[^*]+\*\*|`[^`]+`)',text)
     for part in parts:
         if not part: continue
@@ -129,7 +136,7 @@ def add_inline(p,text,size=10.5,color=None,bold_all=False):
 
 def add_body(text):
     p=doc.add_paragraph()
-    p.paragraph_format.first_line_indent=Cm(0.74)
+    p.paragraph_format.first_line_indent=Cm(0.85)
     p.paragraph_format.space_after=Pt(3)
     add_inline(p,text)
     return p
@@ -164,10 +171,16 @@ while i < len(lines):
         img=os.path.join(ROOT,path)
         p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.first_line_indent=Cm(0); p.paragraph_format.space_before=Pt(6); p.paragraph_format.keep_with_next=True
-        run=p.add_run(); run.add_picture(img,width=Cm(15.4))
+        run=p.add_run(); base=os.path.basename(img)
+        wmap={'main2.png':15.2,'mode.png':14,'arch3.png':13.5,'themes.png':15.2,'home_shop.png':13,
+              'types.png':14,'shop2c.png':13,'unlock.png':9.5,'hub.png':10.5,'dispatch.png':14,
+              'overload.png':11,'incident.png':11,'reward_pick.png':9,'reward_receipt.png':7.2}
+        if base.startswith('event_'): w=9.5
+        else: w=wmap.get(base,13.5)
+        run.add_picture(img,width=Cm(w))
         cp=doc.add_paragraph(); cp.alignment=WD_ALIGN_PARAGRAPH.CENTER
         cp.paragraph_format.first_line_indent=Cm(0); cp.paragraph_format.space_after=Pt(10); cp.paragraph_format.keep_together=True
-        r=cp.add_run(cap); set_font(r,'宋体',9,False,(110,110,110))
+        r=cp.add_run(cap); set_font(r,'宋体',10.5,False,(50,50,50))
         i+=1; continue
     if s.startswith('## '):
         text=s[3:].strip()
@@ -198,7 +211,7 @@ while i < len(lines):
                     txt=row[ci] if ci<len(row) else ''
                     p=cell.paragraphs[0]; p.paragraph_format.first_line_indent=Cm(0)
                     p.paragraph_format.space_after=Pt(1); p.paragraph_format.line_spacing=1.15
-                    r=p.add_run(txt); set_font(r,'宋体',9.5,ri==0)
+                    r=p.add_run(txt); set_font(r,'宋体',10.5,ri==0)
                     if ri==0: shade(cell,'EFEFEF')
                     p.paragraph_format.keep_with_next=(ri<len(rows)-1)
                 trPr=table.rows[ri]._tr.get_or_add_trPr(); cs=OxmlElement('w:cantSplit'); trPr.append(cs)
@@ -209,7 +222,7 @@ while i < len(lines):
         p.paragraph_format.first_line_indent=Cm(0); p.paragraph_format.space_before=Pt(4)
         p.paragraph_format.space_after=Pt(6); p.paragraph_format.line_spacing=1.35
         pPr=p._p.get_or_add_pPr(); shd=OxmlElement('w:shd'); shd.set(qn('w:fill'),'F4F4F4'); pPr.append(shd)
-        add_inline(p,s[2:],9.5,(70,70,70))
+        add_inline(p,s[2:],10.5,(50,50,50))
         i+=1; continue
     if s.startswith('- '):
         p=doc.add_paragraph(style='List Bullet'); p.paragraph_format.first_line_indent=Cm(0)
