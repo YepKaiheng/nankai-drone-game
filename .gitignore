@@ -17,3 +17,8 @@ dist/
 desktop/boot_fixed.txt
 desktop/mini_boot.txt
 desktop/chromium.log
+
+# Old generated PDFs (keep only 最终版)
+/南开空运-课程项目设计文档.pdf
+/南开空运-课程项目设计文档-论文版.pdf
+/doc/archive/

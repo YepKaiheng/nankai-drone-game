@@ -4,9 +4,15 @@
 
 在南开大学八里台校区的 32 个站点之间规划航线、分配无人机、运送包裹。下载 [index.html](./index.html) 后，用浏览器打开即可离线游玩。
 
+## 下载
+
+- **Windows 便携版 exe**：https://github.com/YepKaiheng/nankai-drone-game/releases/tag/v1.0.0
+- **课程设计文档**：仓库内 `南开空运-课程项目设计文档.docx` / `南开空运-课程项目设计文档-最终版.pdf`
+- **在线版**：https://nankai-drone-game.vercel.app
+
 ## Windows 桌面版
 
-`dist/南开空运-八里台-1.0.0.exe` 是免安装便携版（Electron，107 MB），双击即可运行，不需要浏览器或网络。首次运行若遇 SmartScreen，点“更多信息 → 仍要运行”。
+`南开空运-八里台-1.0.0.exe` 是免安装便携版（Electron，107 MB），双击即可运行，不需要浏览器或网络。首次运行若遇 SmartScreen，点“更多信息 → 仍要运行”。从 Releases 下载。
 
 游戏会自动存档，位置为 `%APPDATA%\NankaiDrone`；游戏菜单“存档 → 打开存档文件夹”可直接打开。构建与开发说明见 [desktop/README.md](./desktop/README.md)。
 
