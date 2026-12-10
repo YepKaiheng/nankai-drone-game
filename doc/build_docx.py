@@ -23,6 +23,8 @@ def set_font(run,name='宋体',size=None,bold=None,color=None):
         run.font.name='Times New Roman'; east='宋体'
     elif name=='Consolas':
         run.font.name='Consolas'; east='宋体'
+    elif name=='微软雅黑':
+        run.font.name='Microsoft YaHei'; east='微软雅黑'
     else:
         run.font.name=name; east=name
     run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),east)
@@ -42,7 +44,7 @@ normal.paragraph_format.first_line_indent=Cm(0.85)
 heads={'Heading 1':(16,18,12),'Heading 2':(14,12,6),'Heading 3':(12,8,4)}
 for name,(size,before,after) in heads.items():
     st=doc.styles[name]
-    st.font.name='黑体'; st._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),'黑体')
+    st.font.name='Microsoft YaHei'; st._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),'微软雅黑')
     st.font.size=Pt(size); st.font.bold=True; st.font.color.rgb=RGBColor(0,0,0)
     st.paragraph_format.space_before=Pt(before); st.paragraph_format.space_after=Pt(after)
     st.paragraph_format.first_line_indent=Cm(0)
@@ -71,11 +73,11 @@ def field(par,instr,placeholder='1'):
 # 封面
 for _ in range(3): doc.add_paragraph()
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
-r=p.add_run('课程项目设计文档'); set_font(r,'黑体',13,True,(90,90,90)); p.paragraph_format.space_after=Pt(18)
+r=p.add_run('课程项目设计文档'); set_font(r,'微软雅黑',13,True,(90,90,90)); p.paragraph_format.space_after=Pt(18)
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
-r=p.add_run('南开空运 · 八里台'); set_font(r,'黑体',28,True,(20,20,20)); p.paragraph_format.space_after=Pt(8)
+r=p.add_run('南开空运 · 八里台'); set_font(r,'微软雅黑',28,True,(20,20,20)); p.paragraph_format.space_after=Pt(8)
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
-r=p.add_run('南开八里台迷你无人机调度'); set_font(r,'黑体',16,False,(60,60,60)); p.paragraph_format.space_after=Pt(30)
+r=p.add_run('南开八里台迷你无人机调度'); set_font(r,'微软雅黑',16,True,(60,60,60)); p.paragraph_format.space_after=Pt(30)
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 r=p.add_run('— 低空经济 × 具身智能 × 校园配送 —'); set_font(r,'宋体',10.5,False,(120,120,120)); p.paragraph_format.space_after=Pt(60)
 
@@ -103,7 +105,7 @@ doc.add_page_break()
 
 # 目录
 p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
-r=p.add_run('目　　录'); set_font(r,'黑体',18,True,(0,0,0)); p.paragraph_format.space_after=Pt(14)
+r=p.add_run('目　　录'); set_font(r,'微软雅黑',18,True,(0,0,0)); p.paragraph_format.space_after=Pt(14)
 p=doc.add_paragraph(); p.paragraph_format.first_line_indent=Cm(0)
 field(p,'TOC \\o "1-2" \\h \\z \\u','右键“更新域”生成目录')
 p.paragraph_format.space_after=Pt(6)
@@ -211,7 +213,9 @@ while i < len(lines):
                     txt=row[ci] if ci<len(row) else ''
                     p=cell.paragraphs[0]; p.paragraph_format.first_line_indent=Cm(0)
                     p.paragraph_format.space_after=Pt(1); p.paragraph_format.line_spacing=1.15
-                    r=p.add_run(txt); set_font(r,'宋体',10.5,ri==0)
+                    r=p.add_run(txt)
+                    if ri==0: set_font(r,'微软雅黑',10.5,True)
+                    else: set_font(r,'宋体',10.5)
                     if ri==0: shade(cell,'EFEFEF')
                     p.paragraph_format.keep_with_next=(ri<len(rows)-1)
                 trPr=table.rows[ri]._tr.get_or_add_trPr(); cs=OxmlElement('w:cantSplit'); trPr.append(cs)
