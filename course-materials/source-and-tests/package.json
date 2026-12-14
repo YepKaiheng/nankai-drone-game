@@ -1,0 +1,11 @@
+{
+  "name": "nankai-drone-game-cpp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "南开空运 · 八里台：C++/WebAssembly 仿真核心 + Canvas 界面",
+  "scripts": {
+    "dev": "node dev-server.cjs",
+    "build": "python cpp/build_wasm.py",
+    "test": "node tests/test_core.js"
+  }
+}

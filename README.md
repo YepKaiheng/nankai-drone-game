@@ -17,6 +17,10 @@
 
 游戏会自动存档，位置为 `%APPDATA%\NankaiDrone`；游戏菜单“存档 → 打开存档文件夹”可直接打开。构建与开发说明见 [desktop/README.md](./desktop/README.md)。
 
+## 课程源码与测试
+
+完整提交版在 [course-materials/source-and-tests](./course-materials/source-and-tests)：C++ 仿真核心 `cpp/sim_core.cpp`、Emscripten 桥接、浏览器界面、14 项核心测试和 Electron 桌面壳。结构说明见 [course-materials/README.md](./course-materials/README.md)。
+
 ## 选择班次
 
 - **午班限时**共 6 分钟。第 45 秒开始全校配送高峰，每送达指定站点一件包裹得 1 分。满仓会错过新单。
