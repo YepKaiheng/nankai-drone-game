@@ -1,0 +1,1086 @@
+
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.6cm,right=2.6cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{ragged2e}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={南开空运·八里台 课程项目设计文档},pdfauthor={赵恺恒 谢文博 郭星宇 廖尹宁},pdfsubject={C++程序设计基础课程项目}}
+\usepackage{setspace}
+\setlength{\emergencystretch}{3em}
+\Urlmuskip=0mu\relax
+
+\setCJKmainfont{SimSun}
+\setCJKsansfont{SimHei}
+\setCJKmonofont{FangSong}
+\setmainfont{Times New Roman}
+
+\definecolor{NankaiPurple}{HTML}{6D1B8F}
+\definecolor{LightPurple}{HTML}{F3E9F7}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2em}
+\linespread{1.5}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+
+\titleformat{\section}{\centering\heiti\zihao{3}\color{black}}{\thesection}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{10pt plus 2pt}
+\titleformat{\subsection}{\heiti\zihao{4}\color{black}}{\thesubsection}{0pt}{}
+\titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{6pt plus 1pt}
+\titleformat{\subsubsection}{\heiti\zihao{-4}\color{black}}{\thesubsubsection}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 1pt}{4pt}
+
+\captionsetup{font={small},labelfont={bf},labelsep=quad,justification=centering}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\arraystretch}{1.2}
+
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\cfttoctitlefont}{\hfill\heiti\zihao{3}}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftsecfont}{\songti\zihao{-4}}
+\renewcommand{\cftsecpagefont}{\songti\zihao{-4}}
+\renewcommand{\cftsubsecfont}{\songti\zihao{-4}}
+\renewcommand{\cftsubsecpagefont}{\songti\zihao{-4}}
+\setlength{\cftbeforesecskip}{3pt}
+\setlength{\cftbeforesubsecskip}{1pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\zihao{5}\songti 南开空运 · 八里台}
+\fancyhead[R]{\zihao{5}\songti 课程项目设计文档}
+\fancyfoot[C]{\zihao{5}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\zihao{5}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.8cm}
+\includegraphics[width=3.0cm]{logo.png}\par
+\vspace{1.2cm}
+{\heiti\zihao{2} 课程项目设计文档}\par
+\vspace{0.9cm}
+{\color{NankaiPurple}\rule{0.78\linewidth}{1.2pt}}\par
+\vspace{0.8cm}
+{\heiti\zihao{1} 南开空运 · 八里台}\par
+\vspace{0.35cm}
+{\heiti\zihao{3} 校园无人机调度仿真}\par
+\vspace{0.35cm}
+{\songti\zihao{4} 低空经济 × 具身智能 × 校园配送}\par
+\vspace{1.4cm}
+
+{\zihao{-4}\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{r@{\quad}l}
+课程名称：& C++程序设计基础\\
+项目名称：& 南开空运 · 八里台\\
+组\quad 号：& 24\\
+小组成员：& 赵恺恒\quad 谢文博\quad 郭星宇\quad 廖尹宁\\
+指导教师：& 王恺\quad 郭蕴\\
+汇报日期：& 2026 年 12 月
+\end{tabular}}\par
+
+\vfill
+{\color{NankaiPurple}\rule{0.78\linewidth}{0.6pt}}\par
+\vspace{0.25cm}
+{\songti\zihao{5} 南开大学 · 2026}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\section{摘要}
+
+本项目以国家低空经济与具身智能的发展为背景，把校园无人机配送的"网络设计—运力配置—异常调度"抽象为一局 6 分钟的交互式仿真《南开空运 · 八里台》。玩家在八里台校区地图上开辟航线、配置普通/高速/重载无人机、处理禁飞与爆仓，在有限许可与机队条件下最大化送达效率。项目采用单文件 HTML5 + Canvas 2D 实现，包含双模式、32 个真实站点、随机生长、事件系统、奖励与待编入机队、9 套主题与 18 款涂装，并部署于 Vercel 供在线试玩。文档完整记录了选题思路、方案设计、关键实现、运行方法、分析总结与 AI 工具使用情况。
+
+关键词：低空经济；具身智能；无人机物流；校园配送；调度仿真；Canvas
+
+\clearpage
+
+\section{一、选题思路}
+
+\subsection{1.1 政策与产业背景}
+
+低空经济在 2024 年首次写入《政府工作报告》，被列为"新增长引擎"；2025 年《政府工作报告》继续提出推动低空经济安全健康发展，并把"具身智能"列入未来产业培育方向。工信部、科技部、财政部、中国民航局四部门联合印发的《通用航空装备创新应用实施方案（2024—2030 年）》明确提出：到 2027 年，无人机物流配送实现规模化应用；到 2030 年，形成"干—支—末"无人机配送网络，低空经济形成万亿级市场规模。
+
+与此同时，高校校园是典型的"高密度、短距离、强时段"物流场景：午间食堂与宿舍之间的订单在 30 分钟内集中爆发，地面道路受限于人行道、机动车管控与停车资源，骑手在高峰期通行效率骤降。空中运输可以把二维地面路网扩展为三维，绕开地面拥堵，特别适合"食堂—宿舍—教学楼—体育馆"之间的急件、餐食、药品与文件配送。
+
+\subsection{1.2 问题定义}
+
+如果把校园低空配送抽象成一张网络，运营者每天要做的决策是：
+
+1. 在哪些站点之间开辟航线（网络设计）；
+
+2. 每条航线投放几架、什么型号的无人机（运力配置）；
+
+3. 遇到满仓、禁飞、爆单、检修时如何改线、改派、扩建（异常调度）；
+
+4. 用有限的航线许可和预算，优先服务哪些需求（资源分配）。
+
+本项目把上述决策压缩进一局 6 分钟的仿真：玩家扮演校园低空物流调度员，在八里台校区地图上开线、派机、处理积压与突发事件，最终以送达件数、航线数量与站点覆盖结算成绩。
+
+\subsection{1.3 选题价值}
+
+现实映射：空中运输疏解地面运输压力，提高校内配送效率；同一套调度逻辑可迁移到校园外卖、快递末端、应急药品与实验耗材配送。
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+
+\item 自主玩法设计：双班次、三类机型、共站中转、事件、补给与成长系统均由小组自行设计并实现，不是照搬现成游戏规则。
+
+\end{itemize}
+
+具身智能的"感知—决策—执行"闭环：站点库存与订单是"感知"，航线与派机是"决策"，无人机沿航线飞行、装卸、中转是"执行"；禁飞与检修构成环境约束。
+
+可解释、可教学：所有规则都以可视化的形式呈现（载货环、积压环、爆仓倒计时、航线颜色），适合作为低空经济与智能调度的科普教具。
+
+工程可运行：单文件、零依赖，浏览器打开即玩，便于课堂演示与分组试玩。
+
+\subsection{1.4 设计目标与课程要求映射}
+
+项目题材、玩法规则和系统功能由小组自主设计。组员按照课程要求，借助 AI，以 C++ 为核心语言完成了可交互原型、验证地图、班次和调度操作、几何判定、网络可达、运动装卸、需求事件、爆仓和计分等主要规则的编排。最终形成“C++ 仿真核心 + JavaScript 界面”的分工：核心算法集中在 cpp/sim\_core.cpp，Canvas 负责地图与交互。它不是纯 C++ 桌面应用，但主要状态推进与调度计算均有明确的 C++ 实现和测试，符合课程允许界面使用其他语言的技术路线。
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{要求} & \textbf{项目对应} \\ \midrule
+
+主要用 C++ 实现 & 几何、可达性、装卸、运动、需求、事件、爆仓、奖励阈值与计分由 C++ 完成 \\
+
+界面可使用其他语言 & HTML5 + Canvas 2D + JavaScript 实现地图、拖拽、面板与资源展示 \\
+
+可直接运行的可执行程序 & Windows 桌面版已打包并实测；离线网页已通过 file:// 页面检查 \\
+
+文档内容完整 & 选题、设计、实现、运行、测试、总结、AI 声明与参考资料分别成章 \\
+
+便于验证 & 14 项 C++ 核心测试覆盖主要规则，浏览器冒烟测试覆盖真实页面启动与操作 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\subsection{1.5 核心功能需求}
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{模块} & \textbf{功能与约束} \\ \midrule
+
+站点 & 32 个校园地点；队列容量 8，枢纽额外 +8；随机开局与后续生长 \\
+
+航线 & 开局 3 张许可，上限 6；低空绕楼，高空可越过永久楼宇；高空最多 2 条 \\
+
+机队 & 普通 8 件、高速 5 件、重载 12 件；每只吊舱 +3；支持待命、改派与检修 \\
+
+中转 & 共站航线形成可达关系；按中转次数选择装卸，减少本次停靠中的重复装卸 \\
+
+事件 & 自由班禁飞、爆单、检修依次轮换，提前 12 秒预告；临时禁飞影响两层空域 \\
+
+成长 & 里程碑奖励、待编入机队、积分、主题、涂装、荣誉与最近 30 局历史 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\subsection{1.6 非功能需求}
+
+离线可用：C++/WASM 加载代码内嵌进 index.html，运行时不依赖 CDN 或本地服务器。
+
+职责清晰：界面输入与渲染不重复实现核心算法，规则集中在可测试的 C++ 模块。
+
+反馈可读：压力环、航线颜色、载货与爆仓倒计时帮助玩家理解状态变化。
+
+进度隔离：正式、预览和购买测试使用不同 localStorage 存档键。
+
+便于复现：提供构建脚本、核心测试、浏览器测试与桌面打包配置。
+
+\clearpage
+
+\section{二、亮点与玩法说明}
+
+本章不按“功能清单”罗列，而按玩家的实际体验顺序展开：先看一局怎么玩，再看双模式、成长与收藏、外观、调度、压力与补给。每一节都对应一个真实运营问题，而不是为了好看而加的系统。
+
+\subsection{2.1 一局怎么玩：观察—连线—派机—扛压—结算}
+
+游戏的目标不是“画得好看”，而是在有限许可与机队下，把不断出现的订单送到正确的站点。一局的标准循环如图 1 所示：
+
+1. 看：站点旁的压力环显示库存占容量的比例，站点形状代表目的地类型；鼠标悬停可看主要流向。
+
+2. 连：消耗航线许可，依次点击站点开线；可以开往返线，也可以连成环线，或把线段拖过新站加站、拖过中途站撤站。
+
+3. 派：每条新线会优先领用待命飞机；也可以在调度页逐架改派，或直接把飞机拖到航线上。
+
+4. 扛压：午高峰、禁飞、爆单、检修会同时出现；需要绕行、改线、加挂吊舱或扩建枢纽。
+
+5. 领奖：每送达一定件数触发里程碑，从三类奖励里选一项；无人机与吊舱先进入「待编入机队」，需要时再编入。
+
+6. 结算：时间到或爆仓结束时，按「送达 × 4 + 时长 + 航线数 + 站点数」结算积分，积分与荣誉跨局保存。
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{阶段} & \textbf{玩家看到} & \textbf{要做的事} & \textbf{失败风险} \\ \midrule
+
+观察 & 站点形状、压力环、订单提示 & 判断哪些站先疏通 & 满仓导致漏单 \\
+
+开线 & 航线许可、空域按钮 & 用尽量少的线覆盖高需求站 & 许可耗尽、线路绕远 \\
+
+派机 & 机队名册、载货上限 & 按机型与距离配置运力 & 飞机闲置或超载 \\
+
+扛压 & 禁飞区、爆单图标、检修标记 & 改线、改派、加吊舱、扩枢纽 & 积压连锁、爆仓结束 \\
+
+结算 & 得分、航线、站点、荣誉进度 & 复盘哪条线效率低 & 积分与排名偏低 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig1.png}
+
+\caption{主界面：左侧机队/航线/积压，中部八里台航图，底部道具卡与空域切换}
+
+\end{figure}
+
+完整的按键与鼠标操作见 5.3 节。
+
+\subsection{2.2 双模式：6 分钟午班与“南开的一天”}
+
+同一张地图、同一套调度规则，提供两种节奏完全不同的模式：
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{维度} & \textbf{午班限时（6 分钟）} & \textbf{南开的一天（自由班）} \\ \midrule
+
+时间 & 真实 6 分钟倒计时 & 6 分钟压缩 24 小时 \\
+
+地址 & 按站名送达 & 按站点形状送达 \\
+
+初始站点 & 10 座 & 5 座 \\
+
+需求节奏 & 第 45 秒食堂爆单，全校陆续开站 & 早餐、午餐、晚餐三个高峰，夜间回落 \\
+
+爆仓 & 不设爆仓结束，只记漏单 & 任一站点满仓连续 35 秒即结束 \\
+
+适合 & 课堂演示、组间比赛、快速验证 & 深度经营、长线规划、刷荣誉 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+午班模式把一局压到 6 分钟，适合课堂上多组同时开跑；自由班把 24 小时的校园生活压缩进同一局，玩家能感受到“早高峰—午高峰—晚高峰”的需求迁移，也能跨日经营。
+
+开始页的班次选择如图 2 所示。
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig2.png}
+
+\caption{开始页与班次选择：午班限时、南开的一天（无限模式）}
+
+\end{figure}
+
+\subsection{2.3 成就墙：12 项荣誉，跨局积累}
+
+「值班档案」里的荣誉墙（图 4(a)）是本项目最容易被忽略、但最能支撑长期游玩的系统：
+
+12 项荣誉，四类目标：累计送达（100 / 500 / 2000 / 5000 件）、单局成绩（午班 30 / 50 分，自由班 80 / 150 分）、单局效率（12 / 20 件每分钟）、累计值班（10 / 50 局）。
+
+五种实体形态：奖章、奖杯、奖状、星章、铭牌；铜、银、金、紫四档材质，逐件定制，不是简单的圆牌复制。
+
+跨局记录：累计送达、累计件数、总班局数、最佳效率、最近 30 局记录都会保留；荣誉墙从 0/12 逐件点亮。
+
+作用：给“再开一局”一个具体目标；让不同玩法（冲效率、冲单局、刷局数）都有对应的荣誉路径；也是答辩时展示“可重复游玩”的直接证据。
+
+\subsection{2.4 主页皮肤：9 套主题，界面和地图一起换}
+
+主页皮肤不是简单换一个背景色，而是整套视觉 token 的切换：
+
+9 套主题：紫莲（南开紫）、海棠（粉）、青竹（绿）、海河（蓝）、校庆（红金）、夜航（深色霓虹）、银杏（金褐）、青瓷（青绿）、暮云（靛紫）。
+
+界面与 Canvas 联动：主题以 CSS 变量定义，同时把同一组变量注入 Canvas 绘制，侧栏、弹窗、按钮、地图底色、站点描边一起变化。
+
+航线色板：每套主题配 8 色航线色板，换肤时已开航线同步重染，保证同一屏上的多条航线仍然可区分。
+
+获取方式：商店购买或在预览模式体验；图 3 展示的是同一场景在四套主题下的差异。
+
+商店的主页皮肤页如图 4(b) 所示。
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig3.png}
+
+\caption{四套主页主题：紫莲、海棠、青竹、夜航；界面与地图同步换色}
+
+\end{figure}
+
+\subsection{2.5 飞机皮肤：18 款涂装 × 3 机型 = 54 种外观}
+
+飞机皮肤是本项目美术量最大的部分（三类机型见图 5(a)）：
+
+18 款涂装，大致分为四类：校园系（原色机、紫莲号、校徽号、海棠号、银杏号、校庆号、湖蓝号）、动物系（熊猫号、胖头鱼、蜜蜂号、鲨鱼号、锦鲤号）、科幻系（赛博信标、幽灵、星空号、喷气机）、趣味系（纸飞机、虹光）。
+
+三类机型结构不同：高速机有鸭翼与双垂尾，重载机有侧挂货舱与六旋翼，普通机是标准四旋翼；同一涂装在三类机型上会得到不同轮廓。
+
+细节随涂装变化：机身纹样、舷窗、背鳍、星点、水波、飘带，以及旋翼的形状、片数与配色，都由同一套参数化绘制函数生成。
+
+商店可预览：飞机页顶部可切换「普通 / 高速 / 重载」，同一款涂装在三类机型上的效果直接对比；图 4(c) 为涂装商店。
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig4.png}
+
+\caption{成长与收藏：(a) 荣誉墙；(b) 主页皮肤；(c) 飞机涂装；(d) 解锁弹窗}
+
+\end{figure}
+
+\subsection{2.6 航线与机队：把调度变成拖拽}
+
+32 个真实校园站点：公寓、食堂、教学楼、体育馆、图书馆、校医院等；初始站点与后续生长全部随机，只保底至少 1 个食堂与 1 个公寓，避免每局都按同一顺序开站。
+
+航线编辑：往返线、环线、延伸、加站、撤站、共站中转；低空绕楼、高空越楼；暂停时也能改线。
+
+机队调度：普通（8 件）、高速（5 件）、重载（12 件）三类；储货吊舱每只 +3 件；枢纽站仓容 +8、装卸 -15\%。
+
+拖拽交互：拖线段加站/撤站，拖飞机到航线改派，拖吊舱徽标到另一架飞机转移吊舱，调度页拖整行到航线改派；有货的飞机会先送完当前货物再转线。
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig5.png}
+
+\caption{机队与调度：(a) 三类机型；(b) 枢纽特写；(c) 调度页与待编入机队；(d) 奖励回执}
+
+\end{figure}
+
+\subsection{2.7 压力与反馈：事件、爆仓、结算}
+
+事件：每 60 秒轮换禁飞、爆单、检修，提前 12 秒预告（图 6(b)—(d)）；禁飞区用红色虚线矩形表示，爆单站点会加快订单生成，检修飞机暂停执飞。
+
+爆仓：自由班任一站点满仓后开始倒计时，站点右上角显示红色秒数，顶栏同步提示「爆仓 Xs」，连续 35 秒未疏通即结束。
+
+反馈：站点压力环从青绿经琥珀到红（图 6(a)），航线颜色与机队面板实时更新，调度页显示每条航线的机型分布与吊舱数量（图 5(c)）。
+
+结算：送达 ×4 + 时长 + 航线数 + 站点数；午班额外 +30 分。结算后自动存档，并展示本局航线、站点与荣誉进度。
+
+三类事件都有独立的调度通报弹窗，禁飞、爆单、检修分别见图 6(b)—(d)：弹窗会给出地点、持续秒数与处置建议，并把游戏暂停，让玩家看清影响再继续。
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig6.png}
+
+\caption{压力与事件：(a) 爆仓倒计时；(b) 禁飞通报；(c) 爆单通报；(d) 检修通报}
+
+\end{figure}
+
+\subsection{2.8 补给与仓库：奖励不是“直接花掉”}
+
+每送达一定件数触发里程碑，从当前可选补给卡中选一张（示例见图 7）。奖励按类型分流：
+
+即时生效：航线许可直接 +1；空域扩展直接解锁高空；枢纽名额领取后进入选站模式。
+
+待编入机队：普通/高速/重载无人机、储货吊舱进入「无人机调度 → 待编入机队」，由玩家决定编入哪条航线、加挂到哪架飞机，不再强制当场选择。
+
+回执（图 5(d)）：显示「已收到」与去向说明；无人机/吊舱可直接点「去机队处理」。道具卡商店与待编入机队的实际界面分别见图 8、图 9。
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig7.png}
+
+\caption{补给选择：空域扩展、枢纽扩建名额等奖励卡（本局示例）}
+
+\end{figure}
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig8.png}
+
+\caption{道具卡商店：四类一次性卡，购买后进入仓库。}
+
+\end{figure}
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig9.png}
+
+\caption{无人机调度：待命、执飞、载货与吊舱集中在一页。}
+
+\end{figure}
+
+\subsection{2.9 亮点小结}
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{亮点} & \textbf{玩家感受} & \textbf{设计目的} \\ \midrule
+
+双模式 & 6 分钟快局与 24 小时经营 & 同时满足课堂演示与深度游玩 \\
+
+成就墙 & 12 项荣誉逐件点亮 & 提供跨局目标与复玩动机 \\
+
+主页皮肤 & 9 套主题整套换色 & 个性化，且不影响可读性 \\
+
+飞机皮肤 & 18 款 × 3 机型 & 收藏感与视觉差异 \\
+
+拖拽调度 & 加站、撤站、改派、换吊舱都能拖 & 降低调度操作门槛 \\
+
+可视化压力 & 压力环、爆仓倒计时、事件预告 & 让“运力—需求—约束”一眼可见 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+以上这些内容共同构成本项目的“好玩”之处：它不是一个只能跑一次的演示，而是一个有短期目标（6 分钟结算）、中期目标（荣誉墙）和长期偏好（主题与涂装收藏）的完整小游戏。这些亮点并非装饰，后文 6.2、6.3 会逐项说明它们对应的真实运营问题与应用价值。
+
+\clearpage
+
+\section{三、解决方案设计}
+
+\subsection{3.1 总体架构}
+
+项目采用“单页应用 + Canvas 2D + C++/WebAssembly 仿真核心”的结构，不依赖后端与数据库：
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{层次} & \textbf{内容} \\ \midrule
+
+表现层 & 地图 Canvas、HUD、侧栏、商店/档案/调度弹窗、解锁动画 \\
+
+仿真层 & 固定步长主循环、订单生成、无人机运动与装卸、事件调度 \\
+
+规则层 & 航线许可、载货上限、站点容量、爆仓判定、评分与奖励 \\
+
+数据层 & 32 个站点定义、18 款涂装、9 套主题、12 项荣誉、localStorage 存档 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+选择单文件交付的原因：课程展示需要“拿到就能跑”，避免环境配置；Canvas 足以承载 32 站、6 条航线、十余架无人机的实时绘制；C++ 核心经 Emscripten 编译为 WebAssembly 后与字体、校徽、地图底图一起内嵌进单个 HTML，便于压缩提交与离线演示。总体架构如图 10 所示。
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig10.png}
+
+\caption{C++ / WebAssembly 总体架构：界面层持有状态，C++ 通过 Embind 读写同一批对象。}
+
+\end{figure}
+
+\subsection{3.2 核心玩法循环}
+
+观察订单与积压 → 开线/延伸/撤站 → 派机与改派 → 处理禁飞/爆单/检修 → 领取里程碑奖励 → 扩建枢纽/加挂吊舱 → 6 分钟结束结算。
+
+两种模式共享同一套规则，整体界面如图 1 所示：
+
+午班限时：6 分钟倒计时，按"站名"送达，第 45 秒食堂爆单、全校陆续开站；没有爆仓结束限制，满仓只造成漏单。
+
+南开的一天（无限模式）：6 分钟压缩 24 小时，按"形状"送达；早餐、午餐、晚餐三个高峰；任一站点满仓连续 35 秒即结束。
+
+\subsection{3.3 关键机制与参数}
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{机制} & \textbf{设计} \\ \midrule
+
+站点 & 32 个真实校园地点（公寓、食堂、教学楼、体育馆、图书馆等），随机初始开通 5 座（自由班）/10 座（午班），后续随机生长 \\
+
+航线 & 开局 3 条低空许可，奖励可增加，上限 6 条；支持往返线、环线、延伸、加站、拖拽撤站、共站中转 \\
+
+空域 & 低空需绕开建筑；高空可越过高楼，最多 2 条高空线 \\
+
+机队 & 普通（载 8）/高速（载 5）/重载（载 12）；储货吊舱每只 +3 载货；枢纽站仓容 +8、装卸 -15\% \\
+
+事件 & 每 60 秒轮换禁飞、爆单、检修，提前 12 秒预告，受影响航段/飞机自动恢复 \\
+
+奖励 & 航线许可、空域扩展、枢纽名额、三类无人机、储货吊舱；许可/空域/枢纽即时生效，无人机/吊舱进入"待编入机队" \\
+
+结算 & 送达 ×4 + 时长 + 航线数 + 站点数；积分永久保存，用于主页皮肤、飞机涂装与道具卡 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\subsection{3.4 数据模型}
+
+Station：id、名称、坐标、形状类型、是否开通、库存队列、爆仓计时、是否枢纽。
+
+Route：编号、颜色、站点序列、空域层、是否环线、配属无人机。
+
+Drone：编号、机型、当前航线、航段、位置、方向、载货数组、吊舱数、检修状态。
+
+Shift：阶段、时间、得分、许可数、机队、航线、待编入奖励、事件。
+
+Meta：积分、已购皮肤/涂装、道具、荣誉、历史战绩（localStorage）。
+
+\subsection{3.5 关键算法}
+
+1. 航线合法性：逐段判断是否穿过建筑禁飞矩形；高空允许穿越，低空必须绕行。
+
+2. 载货决策：到站优先卸下目的地匹配的货物；其次中转到共站线路；最后按剩余舱位装载。
+
+3. 随机开站：从尚未开通的站点中均匀抽取，仅保证至少 1 个食堂与 1 个公寓，避免"按顺序开站"的机械感。
+
+4. 事件调度：每 60 秒生成一次事件，禁飞区以站点为中心生成矩形，爆单提升站点订单速率，检修冻结一架飞机。
+
+5. 评分：score = delivered × 4 + floor(time/60) + routes × 6 + activeStations × 2（午班额外 +30）。
+
+\subsection{3.6 C++ 模块接口}
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{接口} & \textbf{作用} \\ \midrule
+
+segInsideRectLen / segHitsNoFly & 线段裁剪、永久楼宇与临时禁飞判定 \\
+
+recomputeReach & 计算每条航线到各目的地的最少中转次数 \\
+
+updateDrone & 推进运动、停靠、装卸、签收与改派完成后的交接 \\
+
+postOrder & 按站点或类型选择目的地；午班满仓时记漏单 \\
+
+spawnLogic / stationSpawnLogic & 生成订单、应用减压刹车、随机开通新站 \\
+
+tickShift / overloadLogic / rewardLogic & 处理模式事件、爆仓结束与奖励阈值 \\
+
+payoutParts & 按当前源码的真实公式计算局外积分 \\
+
+randomizeOpening / routeLimitReason & 开局站点保底随机与航线许可约束 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\clearpage
+
+\section{四、关键实现}
+
+\subsection{4.1 单文件与资源内嵌}
+
+技术选型说明：课程要求“主要用 C++ 实现，界面可用其他语言”。本项目采用 C++17 实现几何、可达性、装卸、运动、需求、事件、爆仓与计分等核心规则，经 Emscripten/Embind 编译为 WebAssembly；HTML5 + Canvas 2D + JavaScript 负责地图、拖拽、面板与资源展示。核心算法集中在 cpp/sim\_core.cpp，界面不重复实现规则，既满足课程对 C++ 的要求，也保留了解压即玩的交付方式。
+
+整个项目是一个约 1.5 MB 的 index.html：CSS、JavaScript、C++/WASM 核心、SVG 图标、字体（站酷像素体子集）与南开校徽（192×192 PNG，base64）全部内嵌。好处是提交 zip 后双击即可运行，不依赖 CDN、图片目录或本地服务器；代价是文件较大，因此通过代码压缩、图片裁切与字体子集化控制体积。
+
+\subsection{4.2 渲染管线}
+
+地图底图预渲染到离屏 Canvas，主循环只做一次 drawImage，避免每帧重绘数百栋建筑。
+
+飞机、站点、航线、粒子分层绘制；使用 requestAnimationFrame，每帧 dt 上限 0.05 秒，防止切后台后跳帧。
+
+高 DPI 适配：Canvas 按设备像素比放大，CSS 尺寸保持不变，保证文字与线条清晰。
+
+飞机由参数化函数绘制：机身、机翼、旋翼、货舱、涂装纹样由同一套坐标系统生成，18 款涂装 × 3 种机型共用一套绘制代码。
+
+\subsection{4.3 交互实现}
+
+屏幕坐标与地图坐标互转，支持缩放与不同窗口尺寸。
+
+命中检测分三层：站点（半径 22）、航线（点到线段距离 9）、无人机（半径 18），按优先级处理。
+
+拖拽体系：线段拖到新站=加站；拖过中途站=撤站；拖无人机到航线=改派；拖吊舱徽标到另一架飞机=转移吊舱；调度页拖整行到航线=改派。
+
+暂停时仍允许开线、延伸、加站、撤站，计时冻结，便于从容调整。
+
+\subsection{4.4 视觉系统}
+
+9 套主页主题（紫莲、海棠、青竹、海河、校庆、夜航、银杏、青瓷、暮云），通过 CSS 变量驱动界面，同时把变量注入 Canvas 绘制，做到"界面与地图一起换肤"。
+
+每套主题配 8 色航线色板，换肤时已开航线同步重染，保证同屏多条航线仍可区分。
+
+12 项荣誉分为奖章、奖杯、奖状、星章、铭牌五种形态，逐件定制，避免"一排圆牌"的同质化。
+
+涂装商店与荣誉墙分别见图 4(c)、图 4(a)。
+
+\subsection{4.5 状态与存档}
+
+局内状态（Shift）只存在内存，刷新即重开；
+
+局外元数据（积分、已购、荣誉、历史）写入 localStorage；
+
+提供 preview=1 全解锁预览与 buy-test.html 购买测试两个隔离存档，便于演示与验收，不影响正式进度。
+
+\subsection{4.6 测试与质量}
+
+测试分两层：第一层由 Node 直接加载 C++/WASM 核心，共 14 项核心测试；第二层在真实 Edge 页面中检查核心加载、32 个站点、午班开局、初始机队、合法建线、可达性与积分调用。
+
+14 项测试覆盖几何 4、网络 2、运动 2、事件 2、计分与规则 4，实际运行全部通过；浏览器冒烟测试在 HTTP 与 file:// 两种打开方式下均通过。
+
+自动化测试使用可控状态验证关键分支，不能替代完整 6 分钟试玩、全部随机序列与完整鼠标交互验收；提交前仍需按 5.4 节操作表逐项实测。
+
+\subsection{4.7 从源码构建与测试}
+
+1. 安装 Emscripten 并确保 emcc 可用，或在命令中通过 --emcc 指定完整路径。
+
+2. 在“课程资料/源码与测试”目录执行 python cpp/build\_wasm.py --emcc \textless{}emcc路径\textgreater{}，重新生成并内嵌 C++ 核心。
+
+3. 在同一源码目录执行 npm test，运行 14 项核心测试。
+
+4. 启动本地预览并打开 tests/browser\_smoke.html，执行浏览器冒烟测试。
+
+5. 桌面版重新打包：在“课程资料/源码与测试/desktop”目录执行 npm ci 和 npm run dist，产物位于该目录的 release 子目录。测试运行结果见图 11。
+
+\begin{figure}[H]
+
+\centering
+
+\includegraphics[width=0.94\linewidth,height=0.52\textheight,keepaspectratio]{media/fig11.png}
+
+\caption{14 项 C++ 核心测试运行结果：全部通过。}
+
+\end{figure}
+
+\clearpage
+
+\section{五、程序运行方法}
+
+\subsection{5.1 环境}
+
+Windows 10/11（桌面版），无需安装浏览器或运行时。
+
+浏览器：Chrome / Edge（网页版）。
+
+可选：Python 3（仅用于启动本地静态服务器）。
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+
+\item 测试与预览：Node.js；在源码目录执行 npm run dev -- --port 7100。
+
+\item 重新构建 C++ 核心：Python 3 + Emscripten（emcc）；只有修改 C++ 源码时才需要。
+
+\end{itemize}
+
+\subsection{5.2 运行方式}
+
+1. Windows 桌面版（推荐）：双击 南开空运-八里台-1.0.0.exe，免安装、可离线运行；首次运行若遇 SmartScreen，点“更多信息 → 仍要运行”。
+
+2. 直接打开网页版：解压后双击 index.html。
+
+3. 本地服务器：在项目目录执行 python -m http.server 8000，访问 \url{http://localhost:8000}。
+
+4. 线上演示：\url{https://nankai-drone-game.vercel.app}
+
+5. 源码仓库：\url{https://github.com/YepKaiheng/nankai-drone-game}
+
+桌面版会自动存档：积分、已购皮肤/涂装、荣誉与历史战绩保存在 \%APPDATA\%\textbackslash{}\allowbreak{}NankaiDrone；游戏菜单“存档 → 打开存档文件夹”可直接打开。移动或重命名 exe 不会丢存档，删除该文件夹才会清空进度。
+
+\subsection{5.3 操作说明}
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{操作} & \textbf{方法} \\ \midrule
+
+开线 & 点站 → 继续点站 → 点"完成航线"（连 3 站后点起点可闭环） \\
+
+延伸 & 点开放线端点 → 选择"延伸" \\
+
+加站/撤站 & 拖动线段到新站=加站；拖过中途站=撤站 \\
+
+派机/改派 & 调度页点"调派"，或把飞机拖到航线 \\
+
+吊舱 & 调度页把"吊舱 ×N"徽标拖到另一架飞机 \\
+
+暂停 & 空格或"暂停"按钮；暂停时仍可改线 \\
+
+空域 & 数字 1/2 切换低空/高空；高空需先解锁 \\
+
+其他 & F 加速；商店/荣誉墙/帮助在顶部与侧栏 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\subsection{5.4 目录结构}
+
+nankai-drone-game/
+├─ index.html          主程序（单文件）
+├─ preview.html        全解锁预览入口
+├─ buy-test.html       购买测试入口
+├─ fonts/zpix.woff2    像素字体子集
+├─ desktop/             Electron 桌面版工程
+├─ dist/                桌面版 exe（不随仓库提交）
+├─ assets/              封面与 logo 源图
+├─ 玩法介绍.md          玩家手册
+├─ 交接文档.md          开发与维护说明
+└─ README.md            项目说明
+
+\clearpage
+
+\section{六、分析总结}
+
+\subsection{6.1 完成情况}
+
+本项目由小组围绕校园配送题材自主设计，完成了双模式、32 站随机生长、航线网络编辑、三类机型与吊舱、枢纽扩建、四类事件、里程碑奖励与待编入机队、18 款涂装、9 套主题、12 项荣誉、商店与存档、线上部署等系统。组员按课程要求、借助 AI 直接以 C++ 实现主要仿真规则并编译为 WebAssembly，界面由 HTML5 + Canvas + JavaScript 承担，另完成 14 项核心测试、离线页面与 Electron 打包。课程要求中的“可直接运行的可执行程序”同时提供 Windows 桌面版（Electron portable exe，自动存档）与浏览器单页版；“源码压缩包”已提供。
+
+\subsection{6.2 创新点}
+
+本项目的创新不在“堆技术”，而在把一个政策议题拆成可操作、可观察、可复盘的决策问题。具体有六点：
+
+1. 题材转译：低空经济、具身智能在多数课程作业里停留在概念介绍；本项目把它转译为“有限许可 + 有限机队 + 动态需求”的调度博弈，玩家必须做取舍，而不是背定义。
+
+2. 双模式节奏：同一套规则提供 6 分钟午班与 24 小时自由班。前者对应“高峰应急调度”，后者对应“全天候网络规划”，让同一模型既能课堂演示，也能长线经营。
+
+3. 决策可视化：航线颜色、压力环、爆仓倒计时、许可滑杆、待编入机队，把“运力—需求—约束”的关系直接画在地图上；玩家不需要读表格就能判断瓶颈。
+
+4. 拖拽式调度：加站、撤站、改派、转移吊舱都能拖；这比“打开菜单—选飞机—选航线”更接近真实调度台的心智模型，也降低了上手门槛。
+
+5. 跨局成长与收藏：12 项荣誉构成中期目标，9 套主页主题与 18 款飞机涂装构成长期偏好；三者结合，让游戏不是“玩一局就结束”的演示。
+
+6. 单文件工程：全部资源内嵌，离线可运行；主题用 CSS 变量与 Canvas 共用一套 token，换肤同时覆盖界面与地图。对课程展示和低成本部署都更友好。
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{创新点} & \textbf{具体做法} & \textbf{对应的真实问题} \\ \midrule
+
+双模式 & 6 分钟午班 / 24 小时自由班 & 高峰期应急调度 vs 全天网络规划 \\
+
+可视化 & 压力环、爆仓秒数、航线色板 & 调度员快速识别瓶颈 \\
+
+拖拽 & 加站、撤站、改派、换吊舱 & 调度台的低门槛操作 \\
+
+成长 & 荣誉墙、主题、涂装 & 培训激励与品牌识别 \\
+
+工程 & 单文件、离线、零依赖 & 校园/课堂的低成本部署 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\subsection{6.3 现实意义：从“游戏机制”到“真实场景”}
+
+需要先说清边界：本项目是一个决策演练与教学仿真，不是对真实配送收益的预测。它的价值在于把真实运营中的关键变量压缩成可反复试错的模型，而不是给出一个“能省多少钱”的结论。
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{真实场景} & \textbf{游戏中的对应机制} & \textbf{应用价值} \\ \midrule
+
+午间食堂→宿舍的外卖/餐食高峰 & 第 45 秒食堂爆单、订单集中生成、满仓与爆仓倒计时 & 把部分短途配送转到低空，减少地面骑手在窄路、宿舍门口的拥堵与冲突 \\
+
+实验耗材、药品、AED 等急件 & 高速机（载 5 件、速度 130）、优先航线、直达航线 & 绕过地面堵点，把“等电梯、等路”变成可预期的分钟级送达 \\
+
+快递末端与多站配送 & 32 站网络、环线、共站中转、重载机（载 12 件） & 用少量起降点覆盖多个楼宇，减少末端车辆往返与二次分拣 \\
+
+临时禁飞、重大活动空域管制 & 禁飞矩形、12 秒预告、自动恢复 & 让运营者提前演练“绕行—改线—恢复”的完整流程，降低真实事件的决策慌乱 \\
+
+调度员培训与方案评审 & 评分、荣誉墙、回放式结算、可调的许可与机队 & 用低成本沙盘做培训与方案对比，不必一上来就投入真机与空域申请 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+进一步说，空中运输对地面压力的疏解体现在三个层面：
+
+空间层面：把二维路网上的部分流量抬到第三维，绕开固定堵点（食堂门口、宿舍通道、施工路段）。
+
+时间层面：午高峰的运力不再完全受地面通行速度约束，配送时效更可控，用户等待的方差更小。
+
+组织层面：航线是“可复用的班次”，运营者可以像排公交一样排无人机班次，把零散订单聚合成稳定运力。
+
+对校园而言，这套模型还可以迁移到快递驿站、校医院、实验楼、体育场馆之间的物资调拨；对低空经济产业而言，它提供了一个低成本、可解释的“航线网络 + 运力配置”推演工具。
+
+\subsection{6.4 局限}
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=2pt]
+
+\item 需求与容量是简化模型，未接入真实订单、天气、电池与空域数据；
+
+\item 单机浏览器运行，无多人协作与后端排名；
+
+\item 空域冲突采用“禁飞矩形”近似，未做真实航路间隔与适航约束；
+
+\item 游戏内没有 AI 调度智能体，AI 仅用于开发辅助；
+
+\item C++ 通过 Embind 操作 JavaScript 动态对象，尚未形成完全原生的 C++ struct/class 数据模型；
+
+\item 14 项核心测试覆盖关键分支，但未穷尽所有随机序列；完整试玩与不同设备兼容性仍需人工验收。
+
+\end{itemize}
+
+\subsection{6.5 改进方向}
+
+接入真实校园 GIS 与历史订单，做数据驱动的需求生成；
+
+增加电池、风场、载重平衡与能耗模型；
+
+提供规则基线 vs 强化学习调度器的对比实验；
+
+把 Station / Route / Drone 进一步改为原生 C++ 数据结构，减少 Embind 跨语言调用与动态对象依赖；
+
+增加多人协作与教师端参数配置。
+
+\subsection{6.6 落地路径与验证指标}
+
+如果要把仿真里的结论用到真实校园，建议分三步走，避免“一上来就铺全网”：
+
+1. 单线验证：选 3—5 个高频站点（如一个食堂、两栋宿舍、一个教学楼），开 1 条低空往返线，跑 2—4 周，只验证“能不能稳定送、时效是否可预期”。
+
+2. 高峰扩线：在午间与晚间高峰增加 1—2 条线，接入重载机与吊舱，观察满仓率、改派频率与地面车次的变化。
+
+3. 多校区复制：把站点、建筑禁飞区、订单分布替换为真实数据，复用同一套调度规则与可视化界面，做跨校区的方案对比。
+
+建议跟踪的指标如下（也是仿真里已经在用的量）：
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{指标} & \textbf{定义} & \textbf{在游戏中的对应} \\ \midrule
+
+平均送达时长 & 下单到签收的分钟数 & 单件送达时间、订单等待 \\
+
+满仓率 & 站点满仓时长 / 运营时长 & 压力环、爆仓倒计时 \\
+
+地面车次替代 & 低空替代的地面配送趟次 & 送达件数、航线运力 \\
+
+单位件成本 & 人力、能耗、折旧 / 送达件数 & 机队规模、航线许可 \\
+
+异常恢复时间 & 禁飞/检修后恢复的时间 & 12 秒预告、自动恢复 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+仿真不能替代真实试飞与空域审批，但可以在投入真机之前，把“开几条线、放几架机、在哪些站设枢纽”这些高成本决策先跑一遍。这也是本项目相对普通课程作业的增量价值。
+
+\subsection{6.7 学习收获与问题分析}
+
+小组在项目推进中经历了“玩法设计—原型验证—C++ 核心实现—测试修正”的迭代。技术难点不只是完成界面，而是把连续时间、离散事件和网络状态放在同一个主循环中处理；C++ 核心实现需要逐函数确认数据边界，中转装卸也不能只看“是否可达”，还要比较更优线路并记录本次停靠已中转的目的地，减少包裹循环。自动化测试把这些隐含规则变成可重复验证的断言，为后续修改提供依据。
+
+\clearpage
+
+\section{七、AI 工具使用声明}
+
+本项目在开发过程中使用 AI 编程助手 WorkBuddy（模型 DeepSeek-V4.1-Flash） 辅助完成以下工作：
+
+1. 需求梳理与玩法规则讨论；
+
+2. 前端代码生成、重构与调试（Canvas 绘制、拖拽交互、弹窗与响应式）；
+
+3. 视觉素材的程序化绘制（飞机、站点、奖章、商店卡片）；
+
+4. 自动化测试脚本与截图回归；
+
+5. 本文档初稿的结构整理与文字润色。
+
+所有 AI 生成的代码与文字均由组内成员逐项复核，并通过语法检查、浏览器实测与断言脚本验证；政策与文献引用均来自公开官方来源，未使用 AI 编造数据。游戏内未接入大模型，AI 不参与实时调度决策。
+
+本阶段的 C++ 核心实现、测试与展示材料完善使用 Kimi（Moonshot AI）辅助完成以下工作：
+
+1. 对照课程要求、项目设计目标与源码，核查技术参数和文档表述；
+
+2. 使用 C++ 实现主要仿真算法，完成 WebAssembly/Embind 接入与构建脚本；
+
+3. 编写核心自动化测试和浏览器冒烟测试，整理实际运行得到的测试证据；
+
+4. 绘制架构图，完善设计文档的结构、项目叙事与文字表达。
+
+5. 按已录制视频的操作路径制作 9 页课程演示 PPT，采用团队确定的紫色视觉风格与项目实际运行截图。
+
+AI 未接入游戏运行过程，不参与实时调度决策。AI 辅助结果应由组内成员在提交前逐项复核，并结合完整试玩确认符合课程要求；文档不将 AI 生成内容表述为未经核实的实测结论。
+
+\clearpage
+
+\section{八、参考文献与资料来源}
+\raggedright
+
+1. 国务院. 政府工作报告（2024 年）[EB/OL]. \url{https://www.gov.cn/yaowen/liebiao/202404/content_6943071.htm}
+
+2. 国务院. 政府工作报告（2025 年）[EB/OL]. \url{https://www.gov.cn/yaowen/liebiao/202503/content_7010241.htm}
+
+3. 工业和信息化部, 科学技术部, 财政部, 中国民用航空局. 通用航空装备创新应用实施方案（2024—2030 年）[EB/OL]. \url{https://www.gov.cn/zhengce/zhengceku/202403/P020240328724691408759.pdf}
+
+4. 国务院, 中央军委. 无人驾驶航空器飞行管理暂行条例[EB/OL]. \url{https://www.gov.cn/zhengce/content/202306/content_6888799.htm}
+
+5. 工业和信息化部. 政府工作报告划重点：低空经济与具身智能[EB/OL]. \url{https://www.miit.gov.cn/xwfb/mtbd/twbd/art/2025/art_6d58d36c5b9d4154819c18480f977b58.html}
+
+6. Dinopoloclub. Mini Metro[EB/OL]. \url{https://dinopoloclub.com/games/mini-metro/}
+
+7. MDN Web Docs. Canvas API[EB/OL]. \url{https://developer.mozilla.org/zh-CN/docs/Web/API/Canvas_API}
+
+8. Vercel. Documentation[EB/OL]. \url{https://vercel.com/docs}
+
+9. VoxelNKU. 南开大学八里台校区三维地图[EB/OL]. \url{https://voxelnuku.net/}
+
+10. 项目源码仓库[EB/OL]. \url{https://github.com/YepKaiheng/nankai-drone-game}
+
+图片来源：图 1—图 11 均为项目运行截图或项目自制示意图；南开校徽来自校方公开资料（用户提供），仅用于课程演示。
+
+\clearpage
+
+\section{附录 A　主要参数}
+
+\begin{table}[H]
+
+\centering\zihao{5}\renewcommand{\arraystretch}{1.22}
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X}
+
+\toprule
+
+\textbf{参数} & \textbf{值} \\ \midrule
+
+单局时长 & 360 秒 \\
+
+站点总数 & 32 \\
+
+初始站点 & 自由班 5 / 午班 10 \\
+
+航线许可 & 开局 3，上限 6 \\
+
+初始机队 & 6 架普通 \\
+
+载货上限 & 普通 8 / 高速 5 / 重载 12（吊舱每只 +3） \\
+
+站点容量 & 8（枢纽 +8） \\
+
+爆仓结束 & 自由班连续 35 秒 \\
+
+事件间隔 & 60 秒 \\
+
+荣誉 & 12 项，5 种形态 \\
+
+涂装 / 主题 & 18 款 / 9 套 \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\clearpage
+
+\section{附录 B　提交清单}
+
+\checkmark{} 源码压缩包（含可直接运行的 index.html）
+
+\checkmark{} 项目设计文档（本文）
+
+$\square$ 展示 PPT（5 分钟）
+
+$\square$ 演示视频（15 分钟以内，桌面录屏）
+\end{document}

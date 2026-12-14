@@ -22,3 +22,27 @@ desktop/chromium.log
 /南开空运-课程项目设计文档.pdf
 /南开空运-课程项目设计文档-论文版.pdf
 /doc/archive/
+
+# Doc merge temp (JSON intermediate from doc_copy_content_from)
+/doc/_merge_tmp/
+
+# LaTeX build artifacts (keep main.tex / build.py / logo.png / media/)
+/doc/tex_build/*.log
+/doc/tex_build/*.aux
+/doc/tex_build/*.out
+/doc/tex_build/*.toc
+/doc/tex_build/*.pdf
+/doc/tex_source/*.log
+/doc/tex_source/*.aux
+/doc/tex_source/*.out
+/doc/tex_source/*.toc
+/doc/tex_source/*.pdf
+
+# Packaged source zip (redundant with doc/tex_source/, kept outside git)
+南开空运-课程项目设计文档_LaTeX源码.zip
+
+# tex_build 是 build.py 的工作目录：main.tex / media / logo 由脚本从 docx 生成，
+# 与 doc/tex_source/ 内容一致；仓库只保留生成脚本，避免两份源码打架
+/doc/tex_build/main.tex
+/doc/tex_build/logo.png
+/doc/tex_build/media/
