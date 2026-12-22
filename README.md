@@ -2,10 +2,11 @@
 
 > 南开八里台迷你无人机调度
 
-在南开大学八里台校区的 32 个站点之间规划航线、分配无人机、运送包裹。下载 [index.html](./index.html) 后，用浏览器打开即可离线游玩。
+在南开大学八里台校区的 32 个站点之间规划航线、分配无人机、运送包裹。下载 [index.html](./index.html) 后，用浏览器打开即可离线游玩。运行、目录与构建说明见 [使用说明.md](./使用说明.md)。
 
 ## 下载
 
+- **终稿（提交包同款源码）Release**：https://github.com/YepKaiheng/nankai-drone-game/releases/tag/v1.2.0
 - **Windows 便携版 exe**：https://github.com/YepKaiheng/nankai-drone-game/releases/download/v1.0.0/Nankai-Drone-Balitai-1.0.0.exe
 - **桌面版 Release**：https://github.com/YepKaiheng/nankai-drone-game/releases/tag/v1.0.0
 - **课程设计文档 Release（Word / PDF / LaTeX 源码）**：https://github.com/YepKaiheng/nankai-drone-game/releases/tag/v1.1.0
@@ -22,6 +23,8 @@
 ## 课程源码与测试
 
 完整提交版在 [course-materials/source-and-tests](./course-materials/source-and-tests)：C++ 仿真核心 `cpp/sim_core.cpp`、Emscripten 桥接、浏览器界面、14 项核心测试和 Electron 桌面壳。结构说明见 [course-materials/README.md](./course-materials/README.md)。
+
+该目录与提交包《南开空运-程序设计基础课程项目.zip》中的 `课程资料/源码与测试` **逐字节一致**（45 个文件、14,007,604 字节），即终稿；根目录 `index.html` 与 `desktop/app/index.html` 也已同步为同一份内嵌 C++/WASM 的终稿页面（三者 sha256 均为 `4bad0158…`）。
 
 ## 选择班次
 
