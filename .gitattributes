@@ -1,0 +1,9 @@
+# Single-file game bundles include the browser UI, map assets and embedded WASM.
+# Exclude these four identical distributions from language totals only.
+/index.html linguist-detectable=false
+/desktop/app/index.html linguist-detectable=false
+/course-materials/source-and-tests/index.html linguist-detectable=false
+/course-materials/source-and-tests/desktop/app/index.html linguist-detectable=false
+
+# Emscripten output built from cpp/sim_core.cpp by cpp/build_wasm.py.
+/course-materials/source-and-tests/wasm/nankai_core.js linguist-generated=true
